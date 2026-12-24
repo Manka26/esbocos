@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tem Lugar, táxi com lugar marcado em Luanda (esboço)</title>
+<meta name="description" content="Escolha a paragem, a hora e o lugar. Esboço de demonstração.">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Tem Lugar, táxi com lugar marcado em Luanda">
+<meta property="og:description" content="Escolha a paragem, a hora e o lugar.">
+<meta property="og:image" content="https://manka26.github.io/esbocos/temlugar/img/partilha.jpg">
+<meta name="theme-color" content="#659cc5">
+<link rel="preload" href="fonts/kanit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/rua.webp" media="(min-width:801px)">
+<link rel="preload" as="image" href="img/rua-s.webp" media="(max-width:800px)">
+<style>
+@font-face{font-family:Kanit;src:url(fonts/kanit.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:Instrument;src:url(fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{--azul:#0f86d6;--azul2:#0a6fb5;--noite:#08263f;--sol:#ffc23d;--nevoa:#e9f3fa;--cinza:#4c6375;--linha:#c9dbe8}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 Instrument,system-ui,sans-serif;color:var(--noite);background:#fff;overflow-x:clip}
+h1,h2,h3,.k{font-family:Kanit,sans-serif;font-weight:700;font-style:italic;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,64px)}
+h3{font-size:24px}
+p{text-wrap:pretty}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:4px}
+.w{width:min(1200px,100% - 40px);margin-inline:auto}
+.bt{background:var(--sol);color:var(--noite);font-weight:700;padding:14px 24px;border-radius:8px;min-height:52px;transition:background .15s}
+.bt:hover{background:#ffd069}.bt:disabled{background:#d8e2ea;color:#6b7f8f;cursor:default}
+
+/* topo */
+.topo{position:absolute;inset:0 0 auto;z-index:5;padding:18px 0}
+.topo .w{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.marca{display:flex;align-items:center;gap:9px;font-size:27px;color:var(--noite);text-decoration:none;white-space:nowrap}
+.marca svg{width:26px;height:28px}
+.topo nav{display:flex;align-items:center;gap:26px}
+.topo nav a{color:var(--noite);text-decoration:none;font-weight:600;font-size:16px}
+.topo nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.op{font-weight:700;font-size:15px;background:var(--noite);color:#fff;border-radius:8px;padding:10px 16px;min-height:44px;white-space:nowrap}
+
+/* abertura */
+.ab{position:relative;height:100svh;min-height:620px;max-height:1100px;overflow:hidden;background:linear-gradient(#659cc5,#8dafc8 40%,#e8c9a3)}
+.palco{position:absolute;left:50%;bottom:0;transform:translateX(-50%);aspect-ratio:16/9;width:max(100vw,calc(min(100svh,1100px)*1.7778));min-width:1102px}
+.palco>img{width:100%;height:100%;display:block}
+.carro{position:absolute;left:26.4%;top:62.5%;width:42.97%;aspect-ratio:880/410;transform:translateX(-190%);will-change:transform;container-type:size}
+.carro>img{position:absolute;inset:0;width:100%;height:100%}
+.carro .rd{position:absolute;width:8.41%;height:auto;inset:auto}
+.carro .a{left:18.07%;top:71.95%}.carro .b{left:73.52%;top:71.95%}
+.sombra{position:absolute;left:3%;right:2%;bottom:3%;height:12%;background:radial-gradient(closest-side,rgba(20,14,10,.75),rgba(20,14,10,0));}
+.pintura{position:absolute;left:31.2%;top:55.5%;width:35%;height:26%;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.pintura .k{font-size:6.1cqw;line-height:.88;opacity:.96}
+.pintura i{display:block;width:26%;aspect-ratio:1;background:#fff;padding:2%;border-radius:3px}
+.pintura svg{display:block;width:100%;height:100%}
+.ab .txt{position:relative;z-index:3;padding-top:clamp(84px,13svh,150px)}
+.ab h1{font-size:clamp(50px,8.2vw,124px);line-height:.92}
+.ab .txt p{font-size:clamp(17px,1.5vw,21px);font-weight:500;margin-top:12px;max-width:36em}
+.pede{margin-top:22px;background:#fff;border-radius:10px;display:grid;grid-template-columns:1fr 1fr .8fr auto;max-width:930px;box-shadow:0 14px 40px -18px rgba(8,38,63,.55)}
+.pede label{display:block;padding:10px 18px 8px;border-right:1px solid var(--linha);font-size:14px;color:var(--cinza)}
+.pede select{display:block;width:100%;border:0;background:transparent;font-weight:700;font-size:18px;color:var(--noite);padding:2px 0;min-height:30px;cursor:pointer}
+.pede .bt{margin:8px}
+
+/* viagem */
+.vi{background:linear-gradient(#fff 0 210px,var(--azul) 210px);padding:0 0 88px}
+.frota{display:grid;grid-template-columns:.82fr 1fr 1.18fr;align-items:end;gap:10px;height:210px;padding-top:26px}
+.frota button{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;color:var(--noite);opacity:.5;transition:opacity .2s}
+.frota button:hover,.frota [aria-checked=true]{opacity:1}
+.frota img{width:auto;max-width:100%;max-height:122px;object-fit:contain;mix-blend-mode:multiply}
+.frota [data-k=cand] img{filter:brightness(1.38) saturate(.92)}
+.frota b{font-size:18px;line-height:1.2}.frota small{font-size:14px;color:var(--cinza);margin-bottom:8px}
+.frota [aria-checked=true]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--sol)}
+.vi .cor{color:#fff;padding-top:48px;display:grid;grid-template-columns:1fr 330px 330px;gap:44px;align-items:start}
+.vi h2{font-size:clamp(34px,4vw,54px)}
+.vi .rot{margin:10px 0 24px;font-size:18px}
+.modo{display:inline-flex;background:var(--azul2);border-radius:8px;padding:4px;margin-bottom:18px}
+.modo button{padding:9px 16px;border-radius:6px;font-weight:600;min-height:44px;color:#fff}
+.modo [aria-checked=true]{background:#fff;color:var(--noite)}
+.horas{list-style:none;padding:0;border-top:1px solid rgba(255,255,255,.35)}
+.horas button{width:100%;display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:12px;text-align:left;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.35);min-height:60px;color:#fff}
+.horas button:hover:not(:disabled){background:var(--azul2)}
+.horas [aria-checked=true]{background:#fff!important;color:var(--noite)}
+.horas .k{font-size:29px}.horas button:disabled{opacity:.62;cursor:default}
+.horas span:last-child{font-weight:600}
+
+.planta{background:#fff;color:var(--noite);border-radius:74px 74px 26px 26px;padding:30px 26px 24px;position:relative;box-shadow:inset 0 0 0 7px #d3e4f0}
+.planta::before{content:"";display:block;height:44px;border-radius:44px 44px 8px 8px;background:#20415c;margin:0 8px 16px}
+.fila{display:grid;gap:8px;margin-bottom:9px}
+.as{aspect-ratio:1;border-radius:9px 9px 14px 14px;background:var(--nevoa);box-shadow:inset 0 -7px 0 #b9d3e5;font-weight:700;font-size:16px;display:grid;place-items:center;padding:0 0 5px;min-width:0;transition:transform .15s,background .15s}
+.as:hover:not(:disabled){background:#cfe6f6}
+.as[aria-pressed=true]{background:var(--sol);box-shadow:inset 0 -7px 0 #d99a10;transform:translateY(-3px)}
+.as:disabled{background:#e7ebee;box-shadow:inset 0 -7px 0 #d3d9de;color:#8b98a3;cursor:default;text-decoration:line-through}
+.as.mot{background:#20415c;box-shadow:none;color:#fff;font-size:12px;text-decoration:none;font-weight:600}
+.p26 .planta .as{font-size:14px;border-radius:7px 7px 10px 10px}
+.leg{font-size:15px;margin-top:14px;text-align:center}
+
+.bil{background:#fff;color:var(--noite);border-radius:10px;position:sticky;top:20px}
+.bil>div,.bil>form{padding:22px 24px}
+.bil dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px}.bil dt{color:var(--cinza)}.bil dd{text-align:right;font-weight:700}
+.bil .tot{border-top:2px dashed var(--linha);position:relative}
+.bil .tot::before,.bil .tot::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--azul)}
+.bil .tot::before{left:-10px}.bil .tot::after{right:-10px}
+.bil .pr{font-size:40px;display:block}.bil small{display:block;color:var(--cinza);font-size:14px;line-height:1.4}
+.bil label{display:block;font-weight:600;margin:14px 0 5px;font-size:15px}
+.bil input,.emp input,.emp select{width:100%;border:1.5px solid #8aa3b5;border-radius:7px;padding:11px 13px;min-height:48px;background:#fff;color:var(--noite)}
+.bil .bt{width:100%;margin-top:14px}
+.erro{color:#a32313!important;font-weight:600;margin-top:8px;font-size:15px}
+.pronto{text-align:center}.pronto .q{width:176px;margin:12px auto}.pronto .cod{font-size:32px}
+.q svg{display:block;width:100%;height:auto}
+
+/* codigos */
+.qr{padding:96px 0 90px}
+.qr .in{max-width:680px;margin-top:14px;font-size:18px}
+.sit{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;margin-top:44px;align-items:center}
+.cena{position:relative;background:var(--nevoa);min-height:560px;border-radius:10px;overflow:hidden;display:grid;place-items:start center;padding-top:36px}
+.placa{width:270px;background:var(--azul);color:#fff;border-radius:12px;padding:20px 22px 22px;position:relative;z-index:1;box-shadow:0 20px 34px -22px rgba(8,38,63,.7)}
+.placa .k{font-size:34px;line-height:.98}.placa .q{background:#fff;padding:10px;border-radius:7px;margin:14px 0 12px}.placa p{font-size:16px;font-weight:500;line-height:1.35}
+.cena[data-t=paragem]::before{content:"";position:absolute;width:14px;top:50%;bottom:0;background:#20415c}
+.cena[data-t=paragem]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#c9443a 0 60px,#fff 60px 120px)}
+.cena[data-t=carro]::before{content:"";position:absolute;inset:0 0 72% 0;background:#20415c}
+.cena[data-t=balcao]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:58px;background:#a9764b}
+.abas button{display:block;width:100%;text-align:left;padding:20px 0;border-top:1px solid var(--linha)}
+.abas button:last-child{border-bottom:1px solid var(--linha)}
+.abas p{color:var(--cinza);margin-top:6px;display:none}.abas [aria-selected=true] p{display:block}
+.abas h3{color:#59758a}.abas button:hover h3,.abas [aria-selected=true] h3{color:var(--azul2)}
+.lnk{display:inline-block;margin-top:22px;font-weight:700;color:var(--azul2);text-underline-offset:4px;text-decoration:underline;padding:8px 0}
+
+/* direto */
+.dir{background:var(--noite);color:#fff;padding:92px 0}
+.dir .g{display:grid;grid-template-columns:1fr 1.25fr;gap:64px;align-items:center}
+.dir p{margin-top:16px;font-size:18px;color:#d5e3ee}.dir small{display:block;margin-top:18px;color:#a9c0d2;font-size:14px}.dir small a{color:inherit}
+.lin{display:grid;gap:44px}
+.lin h3{font-size:21px;margin-bottom:18px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.lin h3 span{font-size:30px;white-space:nowrap}
+.tr{display:flex;justify-content:space-between;position:relative;font-size:15px;text-align:center}
+.tr::before{content:"";position:absolute;left:12px;right:12px;top:11px;height:6px;background:#54728a}
+.tr i{display:block;width:28px;height:28px;border-radius:50%;background:var(--noite);border:6px solid #54728a;margin:0 auto 8px;position:relative}
+.tr div:first-child{text-align:left}.tr div:last-child{text-align:right}.tr div:first-child i{margin-left:0}.tr div:last-child i{margin-right:0}
+.tr.s::before{background:var(--azul)}.tr.s i{border-color:var(--sol);background:var(--sol)}
+.tr.s::after{content:"";position:absolute;top:0;left:0;width:74px;height:32px;margin-top:-2px;background:url(img/carro.webp) center/contain no-repeat;animation:vai 6s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes vai{0%,8%{left:0;opacity:1}85%{left:calc(100% - 74px);opacity:1}94%{left:calc(100% - 74px);opacity:0}95%{left:0;opacity:0}100%{left:0;opacity:1}}
+
+/* empresas */
+.emp{padding:96px 0;background:var(--nevoa)}
+.emp .g{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.emp p{font-size:18px;margin-top:14px;max-width:34em}
+.emp form{background:#fff;border-radius:10px;padding:28px}
+.emp form label{display:block;font-weight:600;margin-bottom:16px;font-size:15px}.emp form input,.emp form select{margin-top:5px;font-weight:400}
+.emp input[type=range]{padding:0;accent-color:var(--azul);border:0;min-height:36px}
+.res{border-top:2px dashed var(--linha);padding-top:18px;margin-top:4px}
+.res b{font-size:26px;display:block}
+.emp .res p{font-size:16px;margin-top:6px}
+.perg{padding:88px 0}
+.perg details{border-top:1px solid var(--linha);padding:18px 0}.perg details:last-of-type{border-bottom:1px solid var(--linha)}
+.perg summary{cursor:pointer;font-weight:700;font-size:19px;min-height:32px}.perg details p{margin-top:8px;max-width:44em;color:var(--cinza)}
+.perg .w{display:grid;grid-template-columns:1fr 1.6fr;gap:56px}
+footer{background:var(--azul);color:#fff;padding:36px 0}footer .w{display:flex;justify-content:space-between;gap:24px;align-items:center;flex-wrap:wrap}footer .marca{color:#fff}footer p{max-width:40em;font-size:15px}footer a{color:#fff}
+
+/* painel */
+dialog{border:0;padding:0;width:100%;max-width:100%;height:100%;max-height:100%;background:var(--nevoa);color:var(--noite)}
+.pt{background:var(--noite);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}.pt .w{display:flex;justify-content:space-between;align-items:center;gap:12px}.pt .k{font-size:24px}
+.pc{padding:32px 0 60px;display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+.pc section{background:#fff;border-radius:10px;padding:24px}
+.pc h3{margin-bottom:4px}.pc section>p{color:var(--cinza);font-size:15px;margin-bottom:14px}
+.sd{display:grid;grid-template-columns:78px 1fr 130px 66px;gap:14px;align-items:center;padding:12px 8px;border-top:1px solid var(--linha);width:100%;text-align:left;min-height:62px}
+.sd:hover{background:var(--nevoa)}.sd[aria-pressed=true]{background:#fff4d8}
+.sd .k{font-size:25px}.sd small{display:block;color:var(--cinza)}
+.bar{height:14px;background:var(--nevoa);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--azul)}
+.sd>b{text-align:right}
+.ps{list-style:none;padding:0}.ps li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid var(--linha)}.ps .nv{background:#fff4d8;margin:0 -10px;padding-inline:10px}
+.ps span:first-child{font-weight:700}.ps em{font-style:normal;color:var(--cinza)}
+.lt{display:grid;gap:28px}
+.nota{grid-column:1/-1;font-size:15px;color:var(--cinza)}
+
+@media(max-width:1080px){.vi .cor{grid-template-columns:1fr 320px;gap:32px}.vi .cor>:first-child{grid-column:1/-1}.vi .cor>.pl{justify-self:center;width:330px}}
+@media(max-width:800px){
+ h2{font-size:38px}
+ .topo nav a{display:none}
+ .ab{min-height:640px;max-height:900px}
+ .palco{width:216vw;min-width:0;-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+ .ab .txt{padding-top:82px}.ab h1{font-size:clamp(46px,14.6vw,64px)}
+ .pede{grid-template-columns:1fr 1fr;margin-top:16px}.pede label{padding:8px 14px 6px}.pede label:nth-child(1){border-bottom:1px solid var(--linha)}.pede label:nth-child(2){border-right:0;border-bottom:1px solid var(--linha)}.pede select{font-size:16px}
+ .pede .bt{padding:10px 8px}
+ .vi{background:linear-gradient(#fff 0 160px,var(--azul) 160px);padding-bottom:64px}
+ .frota{height:160px;gap:4px;padding-top:18px}.frota img{max-height:70px}.frota b{font-size:15px}.frota small{font-size:13px}
+ .vi .cor{grid-template-columns:1fr;padding-top:36px}.vi .cor>.pl{width:min(330px,100%)}.bil{position:static}
+ .horas button{grid-template-columns:76px 1fr auto}
+ .qr,.dir,.emp,.perg{padding:68px 0}
+ .sit,.dir .g,.emp .g,.perg .w,.pc{grid-template-columns:1fr;gap:34px}
+ .cena{min-height:550px}.tr{font-size:13px}
+ .sd{grid-template-columns:66px 1fr 52px;gap:10px}.sd .bar{display:none}
+ .pt .k{font-size:20px}.pc section{padding:18px}
+}
+@media(min-width:801px) and (max-height:660px){.ab .txt p{display:none}.ab .txt{padding-top:78px}}
+@media(max-width:800px) and (max-height:700px){.ab .txt p{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tr.s::after{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="w">
+ <a class="marca k" href="#topo" aria-label="Tem Lugar, início"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M3 5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v13H3z" fill="#ffc23d"/><rect x="0" y="16" width="26" height="11" rx="4.5" fill="#fff"/></svg>Tem Lugar</a>
+ <nav><a href="#viagem">Reservar</a><a href="#codigos">Códigos QR</a><a href="#empresas">Empresas</a><button class="op" id="abrePainel">Ver o painel</button></nav>
+</div></header>
+
+<main id="topo">
+<section class="ab">
+ <div class="palco"><img src="img/rua.webp" srcset="img/rua-s.webp 1200w,img/rua.webp 2048w" sizes="(max-width:800px) 216vw,100vw" alt="Avenida de Luanda ao início da manhã, com a baía ao fundo">
+  <div class="carro" id="carro"><div class="sombra"></div><img src="img/carro.webp" alt="Candongueiro azul e branco com o nome Tem Lugar e um código QR na porta"><img class="rd a" src="img/r1.webp" alt=""><img class="rd b" src="img/r2.webp" alt=""><div class="pintura"><span class="k">Tem<br>Lugar</span><i data-qr=""></i></div></div>
+ </div>
+ <div class="w txt">
+  <h1>Tem lugar para si.</h1>
+  <p>Escolha a paragem, a hora e o banco. Quando o carro chega, o lugar já é seu.</p>
+  <form class="pede" id="pede">
+   <label>Paragem<select id="de"></select></label><label>Destino<select id="para"></select></label><label>Amanhã<select id="turno"><option value="m">De manhã</option><option value="t">À tarde</option></select></label>
+   <button class="bt">Ver lugares</button>
+  </form>
+ </div>
+</section>
+
+<section class="vi" id="viagem">
+ <div class="w frota" role="radiogroup" aria-label="Tipo de veículo" id="frota"></div>
+ <div class="w cor">
+  <div><h2 id="tit">Escolha a hora</h2><p class="rot" id="rot"></p><div class="modo" role="radiogroup" aria-label="O que quer reservar" id="modo"></div><ul class="horas" role="radiogroup" aria-label="Hora de saída" id="horas"></ul></div>
+  <div class="pl"><div class="planta" id="planta"></div><p class="leg" id="leg"></p></div>
+  <div class="bil" id="bil" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="qr" id="codigos"><div class="w">
+ <h2>Aponte o telemóvel e entre.</h2>
+ <p class="in">Sem aplicação para instalar. Cada código sabe onde está colado e abre já a paragem certa, com as próximas saídas.</p>
+ <div class="sit">
+  <div class="cena" id="cena" data-t="paragem"><div class="placa"><span class="k" id="plT"></span><div class="q" id="plQ"></div><p id="plP"></p></div></div>
+  <div><div class="abas" role="tablist" id="abas"></div><a class="lnk" id="abreQ" href="#">Abrir o que este código abre</a></div>
+ </div>
+</div></section>
+
+<section class="dir"><div class="w g">
+ <div><h2>Uma viagem, um carro.</h2><p>De Benfica ao aeroporto, há quem já tenha precisado de três táxis e pagado 900 Kz. Aqui senta-se uma vez e só se levanta quando chega.</p><small>Trajeto e valor de 2025 noticiados pelo <a href="https://expansao.co.ao/angola/detalhe/linhas-curtas-nos-taxis-agravam-custos-e-isolam-periferias-da-cidade-de-luanda-68134.html" rel="noopener" target="_blank">jornal Expansão</a>.</small></div>
+ <div class="lin">
+  <div><h3>Aos bocados <span>3 táxis</span></h3><div class="tr"><div><i></i>Benfica</div><div><i></i>troca</div><div><i></i>troca</div><div><i></i>Aeroporto</div></div></div>
+  <div><h3>Com lugar marcado <span>1 lugar</span></h3><div class="tr s"><div><i></i>Benfica</div><div><i></i>Aeroporto</div></div></div>
+ </div>
+</div></section>
+
+<section class="emp" id="empresas"><div class="w g">
+ <div><h2>A sua equipa chega à hora.</h2><p>Um carro certo, todos os dias, para quem trabalha consigo. A empresa paga tudo, divide com a equipa ou só garante os lugares.</p><p>No fim do mês recebe uma conta única, com quem viajou e quando.</p></div>
+ <form id="fe">
+  <label>Pessoas na equipa: <output id="nO">22</output><input type="range" id="n" min="4" max="80" value="22"></label>
+  <label>De onde vem a maior parte<select id="zona"></select></label>
+  <label>Hora de entrada<select id="ent"><option>07:00</option><option selected>07:30</option><option>08:00</option><option>09:00</option></select></label>
+  <div class="res"><b class="k" id="resV"></b><p id="resP"></p></div>
+ </form>
+</div></section>
+
+<section class="perg"><div class="w"><h2>Antes de reservar</h2><div>
+ <details open><summary>Não tenho dados no telemóvel. Posso viajar?</summary><p>Sim. O cobrador marca o lugar por si na paragem e dá-lhe o código escrito. A página também foi feita para abrir com pouca rede.</p></details>
+ <details><summary>Como pago?</summary><p>Com Multicaixa Express, lendo o código no carro, ou em dinheiro ao cobrador.</p></details>
+ <details><summary>E se o carro se atrasar?</summary><p>Recebe uma mensagem com a nova hora e pode passar para a saída seguinte sem pagar outra vez.</p></details>
+ <details><summary>Como sei que o carro é o certo?</summary><p>O bilhete mostra a matrícula, o nome do motorista e o número do carro. O código colado na porta confirma os três.</p></details>
+</div></div></section>
+</main>
+
+<footer><div class="w"><a class="marca k" href="#topo"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M3 5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v13H3z" fill="#ffc23d"/><rect x="0" y="16" width="26" height="11" rx="4.5" fill="#fff"/></svg>Tem Lugar</a><p>Esboço de demonstração. O nome, as rotas, os horários e os preços são exemplos e nenhuma reserva é enviada. Imagens criadas com IA. Criado por Manka.</p></div></footer>
+
+<dialog id="painel" aria-label="Painel da empresa"><div class="pt"><div class="w"><span class="k">Painel, saídas de amanhã</span><button class="bt" id="fecha">Fechar</button></div></div><div class="w pc" id="pc"></div></dialog>
+
+<script src="q.js"></script>
+<script>
+(()=>{
+const $=s=>document.getElementById(s),E=document;
+const DE={benfica:'Benfica',viana:'Viana',cacuaco:'Cacuaco',kilamba:'Kilamba',zango:'Zango',talatona:'Talatona'};
+const PA={mutamba:'Mutamba',maio:'Largo 1.º de Maio',aeroporto:'Aeroporto 4 de Fevereiro',talatona:'Talatona'};
+const TP={
+ taxi:{n:'Táxi',c:4,d:'4 lugares, só para si',p:0,t:6500,img:'taxi',w:790,h:300,r:[[0,'M',1],[2,3,4]],k:3},
+ cand:{n:'Candongueiro',c:15,d:'15 lugares',p:1200,t:18000,img:'carro',w:880,h:410,r:[['M',1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14,15]],k:4},
+ mini:{n:'Miniautocarro',c:26,d:'26 lugares',p:900,t:23400,img:'minibus',w:900,h:305,r:[['M',0,0,0,1],[2,3,0,4,5],[6,7,0,8,9],[10,11,0,12,13],[14,15,0,16,17],[18,19,0,20,21],[22,23,24,25,26]],k:5}};
+TP.taxi.r=[['M',0,1],[2,3,4]];
+const HR={m:['05:30','06:00','06:30','07:00','07:30'],t:['16:30','17:00','17:30','18:00','18:30']};
+const kz=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.')+' Kz';
+const S={de:'benfica',para:'mutamba',turno:'m',tipo:'cand',modo:'l',hora:null,lug:[],feito:null};
+const q=new URLSearchParams(location.search).get('p');if(DE[q])S.de=q;
+const em=new URLSearchParams(location.search).get('em');if(em==='carro')S.turno='t';if(em==='balcao')S.tipo='taxi';
+const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* qr */
+const BASE='https://manka26.github.io/esbocos/temlugar/';
+function qr(el,txt){try{const c=qrcode(0,'M');c.addData(txt);c.make();const n=c.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(c.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;el.innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="Código QR"><path fill="#08263f" d="${d}"/></svg>`}catch(e){el.textContent=txt}}
+qr(E.querySelector('[data-qr]'),BASE);
+
+/* ocupação de exemplo, sempre igual para a mesma viagem */
+function ocup(h,tipo){let s=0;for(const c of S.de+S.para+h+tipo)s=(s*31+c.charCodeAt(0))>>>0;const c=TP[tipo].c,r=()=>((s=(s*1103515245+12345)>>>0)>>>8)/16777216;const cheio=.25+r()*.75,o=new Set();for(let i=1;i<=c;i++)if(r()<cheio)o.add(i);return o}
+const livre=h=>TP[S.tipo].c-ocup(h,S.tipo).size;
+const pode=h=>S.modo==='t'||S.tipo==='taxi'?true:livre(h)>0;
+function escolheHora(){const L=HR[S.turno];if(!L.includes(S.hora)||!pode(S.hora))S.hora=L.find(h=>tudo()||livre(h)>3)||L.find(pode)||L[0];S.lug=[]}
+const tudo=()=>S.modo==='t'||S.tipo==='taxi';
+const troca=()=>{S.feito=null};
+
+const opc=(o,v,x)=>Object.entries(o).filter(([k])=>k!==x).map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+function campos(){if(S.para===S.de)S.para='mutamba';$('de').innerHTML=opc(DE,S.de);$('para').innerHTML=opc(PA,S.para,S.de);$('turno').value=S.turno}
+function frota(){$('frota').innerHTML=Object.entries(TP).map(([k,t])=>`<button type="button" role="radio" aria-checked="${k===S.tipo}" data-k="${k}"><img src="img/${t.img}.webp" width="${t.w}" height="${t.h}" alt=""><b>${t.n}</b><small>${t.d.split(',')[0]}</small></button>`).join('')}
+function modo(){$('modo').hidden=S.tipo==='taxi';$('modo').style.display=S.tipo==='taxi'?'none':'';$('modo').innerHTML=[['l','Um lugar'],['t','O carro inteiro']].map(([k,n])=>`<button type="button" role="radio" aria-checked="${S.modo===k}" data-k="${k}">${n}</button>`).join('')}
+function horas(){$('rot').textContent=`${DE[S.de]} até ${PA[S.para]}, amanhã ${S.turno==='m'?'de manhã':'à tarde'}`;
+ $('horas').innerHTML=HR[S.turno].map(h=>{const l=livre(h);const t=tudo()?'Disponível':l?`${l} ${l>1?'lugares':'lugar'}`:'Cheio';return `<li><button type="button" role="radio" aria-checked="${h===S.hora}" data-h="${h}"${pode(h)?'':' disabled'}><span class="k">${h}</span><span>${tudo()?'Só para si':'Direto'}</span><span>${t}</span></button></li>`}).join('')}
+function planta(){const t=TP[S.tipo],o=tudo()?new Set():ocup(S.hora,S.tipo);
+ $('planta').parentNode.className='pl '+(S.tipo==='mini'?'p26':'');
+ $('planta').innerHTML=t.r.map(f=>`<div class="fila" style="grid-template-columns:repeat(${f.length},1fr)">${f.map(n=>n==='M'?'<span class="as mot" title="Motorista"><svg viewBox="0 0 24 24" width="52%" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M2.6 11h7.5M13.9 11h7.5M12 14v7.4"/></svg></span>':n?`<button type="button" class="as" data-n="${n}" aria-label="Lugar ${n}${o.has(n)?', ocupado':''}" aria-pressed="${tudo()||S.lug.includes(n)}"${o.has(n)||tudo()&&0?' disabled':''}>${n}</button>`:'<span></span>').join('')}</div>`).join('');
+ $('leg').textContent=tudo()?'O carro fica todo reservado para si.':'Toque no banco que prefere. Pode marcar até quatro.'}
+function bilhete(e){const t=TP[S.tipo],n=S.lug.length,tot=tudo()?t.t:n*t.p,b=$('bil');
+ const L=`<dl><dt>Sai de</dt><dd>${DE[S.de]}</dd><dt>Chega a</dt><dd>${PA[S.para]}</dd><dt>Amanhã</dt><dd>${S.hora}</dd><dt>${t.n}</dt><dd>${tudo()?'inteiro':n?(n>1?'lugares ':'lugar ')+[...S.lug].sort((a,b)=>a-b).join(', '):'escolha o banco'}</dd></dl>`;
+ if(S.feito){b.innerHTML=`<div class="pronto"><h3>Lugar guardado, ${S.feito.nome}.</h3><div class="q" id="bq"></div><span class="k cod">${S.feito.cod}</span><small>Mostre este código ao entrar.</small></div><div class="tot">${L}<button class="bt" id="outra" type="button">Reservar outra viagem</button><small style="margin-top:12px">É um exemplo. Nada foi enviado nem cobrado.</small></div>`;qr($('bq'),BASE+'?bilhete='+S.feito.cod);$('outra').onclick=()=>{S.feito=null;S.lug=[];desenha()};return}
+ b.innerHTML=`<div>${L}</div><form class="tot" id="fb" novalidate><span class="k pr">${kz(tot||t.p)}</span><small>${tot?'':'Por lugar. '}Preço de exemplo. Paga ao entrar.</small><label for="nm">O seu nome</label><input id="nm" autocomplete="given-name" maxlength="24" value="${(e&&e.v||'').replace(/[<>"&]/g,'')}"><p class="erro" role="alert"${e?'':' hidden'}>${e?e.m:''}</p><button class="bt">${tudo()?'Reservar o carro':n>1?`Reservar ${n} lugares`:n?`Reservar o lugar ${S.lug[0]}`:'Reservar'}</button></form>`;
+ $('fb').onsubmit=ev=>{ev.preventDefault();const v=$('nm').value.trim();if(!tudo()&&!n)return bilhete({m:'Escolha primeiro um banco na planta.',v});if(!v){bilhete({m:'Escreva o seu nome para o motorista o chamar.',v});$('nm').focus();return}
+  S.feito={nome:v.replace(/[<>"&]/g,''),cod:'TL '+(1000+Math.floor(Math.random()*9000)),de:S.de,para:S.para,hora:S.hora,tipo:S.tipo,lug:tudo()?null:[...S.lug]};RES.push(S.feito);desenha();$('bil').scrollIntoView({block:'nearest',behavior:red?'auto':'smooth'})}}
+const RES=[];
+function desenha(){frota();modo();horas();planta();bilhete()}
+function tudoNovo(){troca();escolheHora();desenha()}
+
+$('de').onchange=e=>{S.de=e.target.value;campos();tudoNovo();chega()};
+$('para').onchange=e=>{S.para=e.target.value;tudoNovo()};
+$('turno').onchange=e=>{S.turno=e.target.value;tudoNovo()};
+$('frota').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tipo=b.dataset.k;if(S.tipo==='taxi')S.modo='l';tudoNovo();$('frota').querySelector('[aria-checked=true]').focus({preventScroll:true})};
+$('modo').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.modo=b.dataset.k;tudoNovo()};
+$('horas').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.hora=b.dataset.h;S.lug=[];troca();desenha()};
+$('planta').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||tudo())return;const nm=$('nm')?$('nm').value:'';if(S.feito){S.feito=null;S.lug=[]}const n=+b.dataset.n;S.lug=S.lug.includes(n)?S.lug.filter(x=>x!==n):S.lug.length<4?[...S.lug,n]:S.lug;$('planta').querySelectorAll('.as[data-n]').forEach(x=>x.setAttribute('aria-pressed',S.lug.includes(+x.dataset.n)));bilhete();if($('nm'))$('nm').value=nm};
+
+/* o carro chega à paragem */
+const carro=$('carro'),rd=[...carro.querySelectorAll('.rd')];let an=0;
+function anda(a,b,ms,ease,fim){cancelAnimationFrame(an);if(red){carro.style.transform=`translateX(${b}%)`;fim&&fim();return}const t0=performance.now();(function f(t){const x=Math.min(1,Math.max(0,(t-t0)/ms)),p=a+(b-a)*ease(x);carro.style.transform=`translateX(${p}%)`;const g=p*8.8/37*57.3;rd.forEach(r=>r.style.transform=`rotate(${g}deg)`);if(x<1)an=requestAnimationFrame(f);else fim&&fim()})(t0)}
+const chega=()=>anda(-190,0,2300,x=>1-Math.pow(1-x,3));
+const vai=f=>anda(0,190,1100,x=>x*x*x,f);
+$('pede').onsubmit=e=>{e.preventDefault();vai(()=>{carro.style.transform='translateX(-190%)'});setTimeout(()=>$('viagem').scrollIntoView({behavior:red?'auto':'smooth'}),red?0:650)};
+let fora=false;new IntersectionObserver(([x])=>{if(!x.isIntersecting)fora=true;else if(fora){fora=false;chega()}}).observe(E.querySelector('.ab'));
+
+/* sítios dos códigos */
+const SI={paragem:{h:'Na paragem',p:'Mostra as próximas saídas daquela paragem e quantos bancos faltam. Quem está na fila deixa de adivinhar.',t:()=>`Próximas saídas de ${DE[S.de]}`,x:'Aponte a câmara. O seu lugar fica guardado.'},
+carro:{h:'Dentro do carro',p:'Confirma o motorista e a matrícula, paga a viagem e marca já o regresso, antes de descer.',t:()=>'Já tem lugar para voltar?',x:'Carro 07. Marque o regresso antes de descer.'},
+balcao:{h:'No balcão de quem recebe pessoas',p:'Hotéis, clínicas, escolas, igrejas e lojas chamam o carro para o cliente. Cada código mostra quantas viagens trouxe.',t:()=>'O seu táxi sai daqui.',x:'Peça agora. Nós avisamos quando chegar.'}};
+let sit='paragem';
+function abas(){$('abas').innerHTML=Object.entries(SI).map(([k,s])=>`<button type="button" role="tab" aria-selected="${k===sit}" data-k="${k}"><h3>${s.h}</h3><p>${s.p}</p></button>`).join('');const s=SI[sit],u=BASE+'?p='+S.de+(sit==='paragem'?'':'&em='+sit);$('cena').dataset.t=sit;$('plT').textContent=s.t();$('plP').textContent=s.x;qr($('plQ'),u);$('abreQ').textContent='Abrir o que este código abre'}
+$('abas').onclick=e=>{const b=e.target.closest('button');if(b){sit=b.dataset.k;abas();$('abas').querySelector('[aria-selected=true]').focus({preventScroll:true})}};
+$('abreQ').onclick=e=>{e.preventDefault();if(sit==='carro'){S.turno='t'}else S.turno='m';S.tipo=sit==='balcao'?'taxi':'cand';S.modo='l';campos();tudoNovo();$('viagem').scrollIntoView({behavior:red?'auto':'smooth'})};
+$('de').addEventListener('change',abas);
+
+/* empresas */
+$('zona').innerHTML=opc(DE,'viana');
+function emp(){const n=+$('n').value;$('nO').textContent=n;let r=n,m=0,c=0;while(r>0){if(r>15){m++;r-=26}else{c++;r-=15}}const cap=m*26+c*15,P=[];if(m)P.push(m+(m>1?' miniautocarros':' miniautocarro'));if(c)P.push(c+(c>1?' candongueiros':' candongueiro'));const [h,mi]=$('ent').value.split(':').map(Number),s=h*60+mi-120;$('resV').textContent=P.join(' e ');const f=cap-n;$('resP').textContent=`Saída de ${DE[$('zona').value]} às ${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}, duas horas antes da entrada. ${f?`Sobra${f>1?'m':''} ${f} ${f>1?'lugares':'lugar'} para quem entrar na equipa.`:'Vão todos sentados, sem lugares vazios.'}`}
+['n','zona','ent'].forEach(i=>$(i).oninput=emp);$('fe').onsubmit=e=>e.preventDefault();
+
+/* painel */
+const NO=['Amélia','João','Teresa','Domingos','Esperança','Paulo','Luzia','Mateus','Isabel','Adão','Nelson','Rosa','Fernando','Celeste','Kiala','Marta','Zeca','Joana','Simão','Helena'];
+let sel=0;
+function painel(){const sv={de:S.de,para:S.para};const V=[['05:30','benfica','mutamba','cand'],['06:00','viana','mutamba','mini'],['06:00','cacuaco','maio','cand'],['06:30','benfica','aeroporto','cand'],['07:00','kilamba','mutamba','mini']].map(([h,d,p,t])=>({h,d,p,t}));
+ RES.forEach(r=>{let v=V.find(v=>v.h===r.hora&&v.d===r.de&&v.p===r.para&&v.t===r.tipo&&r.lug);if(!v){v={h:r.hora,d:r.de,p:r.para,t:r.tipo,novo:1};V.push(v)}(v.res=v.res||[]).push(r)});
+ V.sort((a,b)=>a.h<b.h?-1:a.h>b.h?1:0);
+ V.forEach(v=>{S.de=v.d;S.para=v.p;const o=v.res&&v.res.some(r=>!r.lug)?new Set():ocup(v.h,v.t);v.pes=[...o].map(n=>({n,nome:NO[(n*7+v.h.charCodeAt(3)+v.d.length)%20],c:n%3?'Reservou no telemóvel':'Marcado pelo cobrador'}));(v.res||[]).forEach(r=>r.lug?r.lug.forEach(n=>v.pes.push({n,nome:r.nome,c:'Acabou de reservar',nv:1})):v.pes.push({n:'Todo',nome:r.nome,c:'Carro inteiro',nv:1,all:1}));v.q=v.pes.some(p=>p.all)?TP[v.t].c:v.pes.length;v.pes.sort((a,b)=>a.n-b.n)});Object.assign(S,sv);
+ const nv=V.findIndex(v=>v.res);if(painel.ab){sel=nv>=0?nv:0;painel.ab=0}sel=Math.min(sel,V.length-1);const v=V[sel],tot=V.reduce((a,v)=>a+v.q,0),cap=V.reduce((a,v)=>a+TP[v.t].c,0);
+ $('pc').innerHTML=`<p class="nota">Dados de exemplo. Reserve um lugar no site e volte aqui: a sua reserva aparece a amarelo.</p><section><h3>${tot} de ${cap} lugares vendidos</h3><p>Toque numa saída para ver quem vai.</p>${V.map((v,i)=>`<button type="button" class="sd" aria-pressed="${i===sel}" data-i="${i}"><span class="k">${v.h}</span><span>${DE[v.d]} até ${PA[v.p]}<small>${TP[v.t].n}</small></span><span class="bar"><i style="width:${v.q/TP[v.t].c*100}%"></i></span><b>${v.q}/${TP[v.t].c}</b></button>`).join('')}</section><div class="lt"><section><h3>${v.h}, ${DE[v.d]}</h3><p>É esta lista que o motorista vê.</p><ul class="ps">${v.pes.map(p=>`<li class="${p.nv?'nv':''}"><span>${p.n}</span><span>${p.nome}</span><em>${p.c}</em></li>`).join('')}</ul></section><section><h3>Que códigos trazem gente</h3><p>Leituras desta semana, por sítio.</p>${[['Paragem de Benfica',412],['Dentro dos carros',287],['Paragem de Viana',198],['Balcão de hotel',46]].map(([n,x])=>`<div style="margin-bottom:12px;font-size:15px"><div style="display:flex;justify-content:space-between"><span>${n}</span><b>${x}</b></div><div class="bar"><i style="width:${x/4.12}%"></i></div></div>`).join('')}</section></div>`}
+$('pc').onclick=e=>{const b=e.target.closest('.sd');if(b){sel=+b.dataset.i;painel();$('pc').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+$('abrePainel').onclick=()=>{painel.ab=1;painel();$('painel').showModal();E.documentElement.style.overflow='hidden'};
+$('fecha').onclick=()=>$('painel').close();$('painel').addEventListener('close',()=>{E.documentElement.style.overflow=''});
+
+campos();escolheHora();desenha();abas();emp();
+if(DE[q]){$('tit').textContent=em==='carro'?'Marque já o regresso':'Está em '+DE[q];$('viagem').scrollIntoView({behavior:'instant'})}
+const im=carro.querySelector('img');(im.complete?Promise.resolve():new Promise(r=>im.onload=im.onerror=r)).then(chega);
+})();
+</script>
+</body>
+</html>
