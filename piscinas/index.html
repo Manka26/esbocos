@@ -258,7 +258,7 @@ const EX={luz:['Iluminação LED',890],sal:['Eletrólise de sal',1450],calor:['B
 const S={shape:'ret',len:8,wid:4,dep:1.5,fin:'azul',deck:'pedra',ex:['luz'],light:'day',turn:0};
 
 /* ---------- nome da empresa: vem do link (#nome-da-empresa) ---------- */
-const ACENTOS=[['prestigio','prestígio'],['formula','fórmula'],['acor','açor'],['anajo','anajô'],['visoes','visões'],['espacos','espaços'],['dagua','d\'Água'],['lourenco','lourenço'],['leitao','leitão'],['vilao','vilão'],['linea','línea'],['arrabida','arrábida'],['agua','água'],['aguas','águas'],['joao','joão'],['luis','luís'],['algarvepools spas','algarvepools & Spas'],['acorpiscinas','açorPiscinas']];
+const ACENTOS=[['prestigio','prestígio'],['formula','fórmula'],['acor','açor'],['anajo','anajô'],['visoes','visões'],['espacos','espaços'],['dagua','d\'Água'],['lourenco','lourenço'],['leitao','leitão'],['vilao','vilão'],['linea','línea'],['arrabida','arrábida'],['agua','água'],['aguas','águas'],['joao','joão'],['luis','luís'],['algarvepools spas','algarvepools & Spas'],['acorpiscinas','açorPiscinas'],['gale','galé'],['limia','límia'],['28 piscinas','28º Piscinas']];
 const acentua=t=>ACENTOS.reduce((x,[a,b])=>x.replace(new RegExp('(^|\\s)'+a+'(?=\\s|$)','gi'),(m,e)=>e+(b[0]==='d'&&b[1]==="'"?b:b[0].toUpperCase()+b.slice(1))),t);
 const fromHash=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}return acentua(h.replace(/-+/g,' ').replace(/construcao/gi,'construção').replace(/construcoes/gi,'construções').replace(/manutencao/gi,'manutenção').replace(/renovacao/gi,'renovação').trim().slice(0,34).replace(/(^|\s)(\S)(\S*)/g,(m,a,b,c)=>a+(/^(de|da|do|das|dos|e)$/i.test(b+c)&&a?b+c:b.toUpperCase()+c)))};
 let company=fromHash()||'Piscinas Maresol';
