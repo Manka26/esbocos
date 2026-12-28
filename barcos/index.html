@@ -242,11 +242,12 @@ const par=(m)=>{for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTUR
 const split=(w,n)=>{if(n===1)return[w.join(' ')];let b=null;const go=(i,k,acc)=>{if(k===1){const l=[...acc,w.slice(i).join(' ')],m=Math.max(...l.map(s=>s.length));if(!b||m<b.m)b={m,l};return}for(let j=i+1;j<=w.length-k+1;j++)go(j,k-1,[...acc,w.slice(i,j).join(' ')])};go(0,n,[]);return b.l};
 const FF='"Sofia Sans Extra Condensed",Impact,sans-serif';
 function nameTex(){const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2),w=c.width=Math.min(2560,Math.round(W*d)),r=w/W;c.height=Math.round(H*r);const x=c.getContext('2d');
- B0=view(1);const tall=W/H<1;let foot=tall?B0.y+452*B0.k:B0.y+(HZ+3)*B0.k,top=H<520?40:Math.max(52,H*.085);let room=foot-top;
+ B0=view(1);const tall=W/H<1;let foot=tall?B0.y+452*B0.k:B0.y+(HZ+3)*B0.k,top=W<=900&&!tall?78:H<520?40:Math.max(52,H*.085);let room=foot-top;
  const words=company.toUpperCase().split(/\s+/),CAP=.70;let best=null,LH=.80;
  const fit=()=>{best=null;for(let n=1;n<=Math.min(3,words.length);n++){const ls=split(words,n);LH=ls.slice(1).some(l=>/[À-ÖØ-Ý]/.test(l))?.96:.80;x.font='800 100px '+FF;const m=Math.max(...ls.map(l=>x.measureText(l).width));
   const fs=Math.min(W*(tall?.9:.74)/m*100,room*(tall?.96:.90)/(CAP+(n-1)*LH));if(!tall&&n===1&&fs*CAP>H*.165){best={fs,ls,n,LH};break}if(!best||fs*n**.5>best.v*1.06)best={fs,ls,n,LH,v:fs*n**.5}}LH=best.LH};fit();
- if(!tall){x.font=`800 ${best.fs}px ${FF}`;if(x.measureText(best.ls.at(-1)).width<.52*1408*B0.k){foot=B0.y+455*B0.k;room=foot-top;fit()}}
+ /* o nome fica acima do convés, para o barco nunca tapar uma palavra */
+ if(!tall){foot=B0.y+434*B0.k;room=foot-top;fit()}
  x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.scale(r,r);x.font=`800 ${best.fs}px ${FF}`;x.textAlign='center';x.fillStyle='#fff';
  best.ls.forEach((l,i)=>x.fillText(l,W/2,foot-(best.n-1-i)*best.fs*LH));
  nameTex.h=(best.fs*(CAP+(best.n-1)*LH)+(B0.y+HZ*B0.k-foot))/B0.k;
