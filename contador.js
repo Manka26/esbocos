@@ -12,6 +12,9 @@
   var q = new URLSearchParams(location.search);
   if (q.get('notrack') === '1' || q.get('admin') === '1') por(L, 'manka_notrack', '1');
   if (q.get('notrack') === '1' || q.get('admin') === '1' || ler(L, 'manka_notrack') === '1') return;
+  /* em manka.pt, respeita também as marcas que o site já usa */
+  if (ler(L, 'manka_no_track') === '1' || ler(L, 'manka_admin') === '1') return;
+  try { if (self !== top) return; } catch (e) { return; }
 
   /* nome da empresa no fim do link (#nome-da-empresa) */
   var nome = tag.dataset.empresa === 'link' ? decodeURIComponent(location.hash.slice(1)).normalize('NFD')
