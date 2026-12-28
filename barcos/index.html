@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passeios de barco</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--mar:#0b2433;--cal:#fff8ea;--boia:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mar);color:var(--cal);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}a{color:inherit}
+:focus-visible{outline:3px solid var(--boia);outline-offset:3px}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;background:#7d8bc4}
+#stage canvas,#stage img{position:absolute;display:block;max-width:none}
+#stage canvas{inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}#stage.on canvas{opacity:1}
+#big{position:absolute;left:4vw;right:4vw;top:14vh;text-align:center;text-transform:uppercase;font:800 clamp(70px,17vw,260px)/.8 "Sofia Sans Extra Condensed",Impact,sans-serif}
+#stage.on #big{opacity:0}
+
+#film{position:relative;z-index:2;height:calc(100vh + 850px)}
+.cap{position:sticky;top:0;height:100vh;height:100svh;pointer-events:none;overflow:hidden}
+.scrim{position:absolute;inset:auto 0 0;height:52%;background:radial-gradient(62% 100% at 0 100%,#071c2ad9,#071c2a80 42%,#071c2a00 74%)}
+.c{position:absolute;left:max(20px,4vw);right:max(20px,4vw);bottom:max(40px,7vh);opacity:0;visibility:hidden}
+.c h1,.c h2{font:600 clamp(32px,4vw,62px)/1.06 "Sofia Sans",system-ui,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+.c p{font-size:clamp(18px,1.6vw,23px);margin-top:8px;max-width:32em}
+.prog{position:absolute;left:max(20px,4vw);right:max(20px,4vw);bottom:22px;height:2px;background:#fff4}.prog i{display:block;height:100%;background:var(--cal);transform-origin:0 0;transform:scaleX(0)}
+footer{position:relative;z-index:3;background:var(--mar);padding:20px max(20px,4vw);font-size:15px;color:#c3d3da}
+@media(max-aspect-ratio:1/1){.scrim{height:42%;background:linear-gradient(#071c2a00,#071c2a99 55%,#071c2acc)}}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.bar{position:fixed;z-index:20;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px max(16px,2.4vw);font-size:15px;pointer-events:none}
+.bar>*{pointer-events:auto}.demo{text-shadow:0 1px 8px #0b2433aa;transition:opacity .3s;pointer-events:none}.bar.s .demo{opacity:0}
+.sw{display:flex;background:#0b2433e8;border-radius:99px;padding:3px;color:var(--cal)}.sw button{border:0;background:none;border-radius:99px;min-height:40px;padding:0 17px;font-weight:600;white-space:nowrap}.sw [aria-pressed=true]{background:var(--cal);color:var(--mar)}
+.sw i{font-style:normal;display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:99px;background:var(--boia);color:#2b0d02;margin-left:7px;font-size:13px}
+.lg{justify-self:end;border:0;border-radius:99px;background:#0b2433e8;color:var(--cal);min-height:46px;min-width:46px;font-weight:600}
+.dono .lg{visibility:hidden}
+@media(max-width:820px){.bar{grid-template-columns:1fr auto;padding:8px 10px;gap:8px}.demo{position:absolute;top:62px;left:0;right:0;text-align:center;font-size:13px}.sw{width:100%}.sw button{flex:1;padding:0 8px;font-size:14px}}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--boia);color:#2b0d02;font-weight:700;text-decoration:none;pointer-events:auto;white-space:nowrap}
+.bt:hover{background:#ff7d55}.bt.o{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}.c .bt{margin-top:20px}
+.w{max-width:1280px;margin:auto;padding-inline:max(18px,4vw)}.sol{position:relative;z-index:3}
+.dia{background:var(--cal);color:var(--mar);color-scheme:light}
+.sol h2{font:600 clamp(34px,4.8vw,70px)/1.02 "Sofia Sans",system-ui,sans-serif;letter-spacing:-.03em;text-wrap:balance}
+/* o momento */
+.mom{height:calc(100vh + 520px);background:var(--mar)}.mom>div{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.mom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.mom img+img{opacity:0}.mom .sh{position:absolute;inset:0;background:linear-gradient(#071c2a00 45%,#071c2acc)}
+.mom p{position:absolute;left:max(18px,4vw);right:max(18px,4vw);bottom:9vh;font:600 clamp(34px,5.4vw,84px)/1.02 "Sofia Sans",system-ui,sans-serif;letter-spacing:-.03em;max-width:13em;text-wrap:balance}
+.mom p+p{opacity:0}
+.mom img+img{transition:opacity .7s}.mom p{transition:opacity .45s}.mom p[style*="opacity: 1"]{transition-delay:.3s}
+/* passeios */
+.trips{padding-block:clamp(84px,9vw,130px) clamp(40px,6vw,80px)}.trips .in{max-width:38em;margin-top:14px;font-size:19px}
+.tr{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(22px,4vw,64px);align-items:center;margin-top:clamp(44px,6vw,88px)}
+.tr:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}.tr:nth-of-type(even) .ph{order:2}.ph{overflow:hidden;border-radius:4px;aspect-ratio:3/2}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tr h3{margin:0;font:600 clamp(28px,3vw,42px)/1.06 "Sofia Sans",system-ui,sans-serif;letter-spacing:-.02em}
+.tr .h{font-weight:600;color:#a63a12;margin-bottom:6px}.tr p.d{margin-top:10px;font-size:18px}
+.tr ul{list-style:none;margin:16px 0 0;padding:0}.tr li{padding:7px 0;border-top:1px solid #0b243322}
+.pr{display:flex;align-items:baseline;gap:12px;margin:18px 0 18px;flex-wrap:wrap}.pr b{font-size:clamp(34px,3.4vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1}
+/* reserva */
+.res{background:#dcebef;color:var(--mar);color-scheme:light;padding-block:clamp(84px,7.4vw,108px) clamp(56px,7vw,104px)}
+.g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.8fr);gap:clamp(22px,3vw,48px);margin-top:32px;align-items:start}
+.g fieldset{border:0;margin:0 0 30px;padding:0}.g legend,.lb{font-weight:600;font-size:19px;padding:0;margin-bottom:10px;display:block}
+.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.op button{border:2px solid transparent;background:#fff;border-radius:12px;padding:12px 14px;text-align:left;min-height:74px}.op b{display:block;font-weight:600}.op small,.sm{font-size:15px}.op [aria-pressed=true]{border-color:var(--mar)}
+.dl{position:relative;height:40px;margin-top:12px;background:linear-gradient(90deg,#aab4da,#f7dcae 14%,#8cc4ee 34%,#7cbbe9 62%,#ffb36a 88%,#5c5c94);border-radius:8px}.dl i{position:absolute;top:0;bottom:0;border:3px solid var(--mar);border-radius:8px;background:#fff5;transition:left .35s,width .35s;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:15px;white-space:nowrap}
+.cal{background:#fff;border-radius:12px;padding:12px}.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}.ch button{border:0;background:none;width:44px;height:44px;font-size:22px;border-radius:99px}.ch button:disabled{opacity:.25}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cg span{font-size:14px;padding:4px 0}.cg button{border:0;background:#eaf3f5;border-radius:8px;min-height:44px;padding:0}.cg button:disabled{background:none;color:#0b243377;text-decoration:line-through;cursor:default}.cg [aria-pressed=true]{background:var(--mar);color:#fff}
+.st{display:flex;align-items:center;gap:14px}.st button{width:48px;height:48px;border-radius:99px;border:2px solid var(--mar);background:none;font-size:22px}.st output{font-size:26px;font-weight:600;min-width:1.4em;text-align:center}
+.ex label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #0b243322}.ex input{width:22px;height:22px;accent-color:var(--mar);flex:none}.ex span{flex:1}
+.tk{background:var(--mar);color:var(--cal);color-scheme:dark;border-radius:14px;overflow:hidden;position:sticky;top:76px}.tk .im{position:relative;height:clamp(150px,24vh,230px)}.tk .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:53% 72%;opacity:0;transition:opacity .5s}.tk .im img.on{opacity:1}
+.tk .t{padding:18px 22px 22px}.tk h3{margin:0;font-size:25px;font-weight:600;line-height:1.15}.tk dl{margin:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}.tk dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.tk .to{font-size:30px;font-weight:600;display:flex;justify-content:space-between;border-top:1px solid #fff3;padding-top:10px;line-height:1.2}
+.tk input{width:100%;min-height:48px;border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;padding:0 14px}.tk label{display:grid;gap:4px;margin-top:10px;font-size:15px}.tk .bt{width:100%;margin-top:16px}.tk .n{font-size:14px;margin-top:10px;color:#c3d3da}
+.ok{padding:22px}.ok h3{margin-bottom:8px}.ok .bt{white-space:normal}
+@media(max-width:900px){.tr,.tr:nth-of-type(even),.g{grid-template-columns:minmax(0,1fr)}.tr:nth-of-type(even) .ph{order:0}.tk{position:static}.op button{padding:10px;min-height:86px}.op b{font-size:15px;line-height:1.2}}
+/* para a empresa */
+.own{background:var(--boia);color:#2b0d02;color-scheme:light;padding-block:clamp(56px,7vw,100px)}.own ul{list-style:none;padding:0;margin:32px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px)}.own li{border-top:2px solid;padding-top:12px}.own h3{margin:0 0 4px;font-size:22px;font-weight:700}
+.own form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.own label{font-weight:700;display:grid;gap:6px;flex:1 1 260px;max-width:420px}.own input{min-height:52px;border:2px solid;border-radius:99px;background:#fff;padding:0 20px;font-weight:400}.own .bt{background:#2b0d02;color:#fff}.own .m{margin-top:18px}
+@media(max-width:760px){.own ul{grid-template-columns:minmax(0,1fr)}}
+/* painel do dono */
+#dono{display:none;background:#eef3f4;color:var(--mar);color-scheme:light;min-height:100vh;padding:92px 0 60px}.dono #dono{display:block}.dono #site,.dono #stage{display:none}.dono .demo{opacity:1;color:var(--mar);text-shadow:none}
+@media(max-width:820px){#dono{padding-top:104px}}
+#dono h1{font:600 clamp(28px,3.4vw,44px)/1.08 "Sofia Sans",system-ui,sans-serif;letter-spacing:-.025em}#dono h2{font-size:21px;font-weight:600;margin:0 0 10px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#0b243322;border-block:1px solid #0b243322;margin:22px 0}.k div{background:#eef3f4;padding:14px 18px 14px 0}.k div+div{padding-left:18px}.k b{display:block;font-size:clamp(23px,2.6vw,34px);font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);background:#fff;border-radius:14px;overflow:hidden}.li{border-right:1px solid #0b24331f}.li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;border:0;border-bottom:1px solid #0b24331f;background:none;padding:13px 18px}.li [aria-pressed=true]{background:#dcebef}.li b{font-weight:600}.li small{font-size:15px;display:block}.li em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.ta{font-size:14px;font-weight:600;border-radius:5px;padding:1px 7px;display:inline-block}.ta.Novo{background:var(--boia)}.ta.Confirmado{background:#bfe5cf}.ta.Proposta{background:#ffe1a3}
+.de{padding:20px 24px 24px}.de h3{margin:0;font-size:27px;font-weight:600;line-height:1.15}.de dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:14px 0}.de dt{color:#48606c}.de dd{margin:0;text-align:right}.de .a{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.de blockquote{margin:14px 0 0;padding:14px 16px;background:#eef3f4;border-radius:10px;white-space:pre-line}
+.dois{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:34px;align-items:start}
+.ag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ag span{font-size:14px;text-align:center}.ag div{background:#fff;border-radius:7px;min-height:58px;padding:4px 5px;font-size:14px;display:flex;flex-direction:column;gap:3px}.ag i{display:block;height:11px;border-radius:3px;background:#0b243312}.ag i.d{background:#167a9c}.ag i.p{background:#c9a24a}.ag i.n{background:var(--boia)}
+.le{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px}.le i{display:inline-block;width:14px;height:11px;border-radius:3px;margin-right:6px}
+.ho{background:#fff;border-radius:14px;padding:18px 20px}.ho ul{margin:0;padding:0;list-style:none}.ho li{padding:9px 0;border-top:1px solid #0b24331f;display:flex;justify-content:space-between;gap:12px}.ho li span+span{text-align:right}
+.cm{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cm input{accent-color:var(--mar);width:200px;height:36px}
+@media(max-width:860px){.p,.dois{grid-template-columns:minmax(0,1fr)}.li{border:0}.de{order:-1;border-bottom:8px solid #eef3f4}.k{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.k div:nth-child(3){grid-column:1/-1;padding-left:0}.de{padding:18px}}
+
+@media(max-height:560px){.c h1,.c h2{font-size:28px}.c p{font-size:16px;margin-top:2px}.c{bottom:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><img id="first" src="aurora-s.jpg" alt=""><div id="big"></div></div>
+<div class="bar" id="bar"><span class="demo">Demonstração preparada pela Manka</span>
+<div class="sw" role="group" aria-label="Lado da demonstração"><button type="button" data-v="site" aria-pressed="true">Ver o site</button><button type="button" data-v="dono" aria-pressed="false">Ver o painel do dono<i id="bn" hidden></i></button></div>
+<button class="lg" id="lang" type="button" aria-label="Mudar para inglês">EN</button></div>
+
+<main id="site">
+<section id="film" aria-label="Um dia a bordo, do amanhecer à noite"><div class="cap"><div class="scrim"></div>
+<div class="c" data-a="-1" data-b=".085"><h1 data-en="The day starts before everyone else.">O dia começa antes de todos.</h1><p data-en="Scroll and come aboard.">Deslize e venha a bordo.</p></div>
+<div class="c" data-a=".19" data-b=".43"><h2 data-en="Hoist the sails.">Içar as velas.</h2><p data-en="The wind does the rest.">O vento faz o resto.</p></div>
+<div class="c" data-a=".50" data-b=".655"><h2 data-en="A swim at noon.">Mergulho ao meio-dia.</h2><p data-en="One jump off the stern and you're in.">Um salto da popa e está lá dentro.</p></div>
+<div class="c" data-a=".70" data-b=".815"><h2 data-en="Sunset on board.">O sol põe-se a bordo.</h2><p data-en="A glass in hand and nobody in a hurry.">Um copo na mão e ninguém com pressa.</p></div>
+<div class="c" data-a=".90" data-b="9"><h2 data-en="Stay a little longer.">Fique mais um bocadinho.</h2><p data-en="Lights on, music low, nowhere else to be.">Luzes acesas, música baixa e nada marcado para depois.</p><button class="bt" type="button" data-go="passeios" data-en="See the trips">Ver os passeios</button></div>
+<div class="prog"><i id="pr"></i></div></div></section>
+<section class="mom sol" id="mom" aria-label="A bordo"><div><img src="familia.jpg" alt="Uma família sentada no convés a ver o pôr do sol" loading="lazy"><img src="casal.jpg" alt="Um casal na proa ao anoitecer" loading="lazy"><div class="sh"></div>
+<p data-en="They'll talk about this all year.">Vão falar disto o ano inteiro.</p><p data-en="And some evenings are just for two.">E há fins de tarde que são só para dois.</p></div></section>
+<section class="trips dia sol" id="passeios"><div class="w"><h2 data-en="How long do you want to stay at sea?">Quanto tempo quer ficar no mar?</h2>
+<p class="in" data-en="The boat is yours alone, with skipper, fuel and insurance included. The price is for the whole group, up to 8 people.">O barco é só vosso, com skipper, combustível e seguro incluídos. O preço é para o grupo todo, até 8 pessoas.</p>
+<div id="trips"></div></div></section>
+<section class="res sol" id="reserva"><div class="w"><h2 data-en="Choose your day">Escolha o seu dia</h2>
+<div class="g"><form id="f1" onsubmit="return false">
+<fieldset><legend data-en="Trip">Passeio</legend><div class="op" id="op"></div><div class="dl" aria-hidden="true"><i id="dl"></i></div></fieldset>
+<fieldset><legend data-en="Day">Dia</legend><div class="cal"><div class="ch"><button type="button" id="mp" aria-label="Mês anterior">‹</button><span id="mn" aria-live="polite"></span><button type="button" id="mx" aria-label="Mês seguinte">›</button></div><div class="cg" id="cg"></div></div></fieldset>
+<fieldset><legend data-en="How many on board?">Quantos vão a bordo?</legend><div class="st"><button type="button" id="pm" aria-label="Menos uma pessoa">−</button><output id="pn"></output><button type="button" id="pp" aria-label="Mais uma pessoa">+</button></div></fieldset>
+<fieldset class="ex"><legend data-en="To make it better">Para ficar ainda melhor</legend><div id="ex"></div></fieldset></form>
+<div class="tk" id="tk"><div class="im" id="tim"><img data-t="sol" src="por-s.jpg" alt=""><img data-t="mar" src="dia-s.jpg" alt=""><img data-t="dia" src="velas-s.jpg" alt=""></div>
+<form class="t" id="f2"><h3 id="tt" aria-live="polite"></h3><dl id="tl"></dl><div class="to"><span>Total</span><span id="to" aria-live="polite"></span></div><p class="n" id="tp"></p>
+<label><span data-en="Name">Nome</span><input id="nome" required autocomplete="off" value="Marta Figueiredo"></label><label><span data-en="Mobile">Telemóvel</span><input id="tel" required inputmode="tel" autocomplete="off" value="912 555 014"></label>
+<button class="bt" data-en="Request booking">Pedir reserva</button><p class="n" data-en="Demo: nothing is sent or charged. Example prices.">Demonstração: nada é enviado nem cobrado. Preços de exemplo.</p></form>
+<div class="ok" id="ok" hidden role="status"><h3 data-en="Request received.">Pedido recebido.</h3><p id="okt"></p><button class="bt" type="button" id="oks">Ver como chega ao dono</button> <p style="margin-top:12px"><button class="bt o" type="button" id="okn" data-en="Book another trip">Fazer outro pedido</button></p></div></div></div></div></section>
+<section class="own sol"><div class="w"><h2>Isto pode estar no vosso site</h2>
+<ul><li><h3>Reservas diretas</h3><p>O pedido chega à vossa empresa, com dia, pessoas, extras e valor. A plataforma não fica com uma parte.</p></li><li><h3>Os vossos barcos e preços</h3><p>Trocamos tudo pelo que é vosso: fotografias, percursos, épocas e tabela de preços.</p></li><li><h3>Em português e inglês</h3><p>Quem vem de fora reserva na língua dele e a resposta já sai pronta a enviar.</p></li></ul>
+<form id="try"><label for="emp">Veja com o nome da sua empresa<input id="emp" maxlength="34" autocomplete="off"></label><button class="bt">Ver no mar</button><button class="bt" type="button" id="opn">Ver o painel do dono</button></form>
+<p class="m">Fale connosco: <a href="https://wa.me/351920713903">WhatsApp 920 713 903</a> ou <a href="mailto:hello@manka.pt">hello@manka.pt</a></p></div></section>
+
+</main>
+<section id="dono" aria-label="Painel do dono"><div class="w"><h1 id="d1"></h1><p id="d2" style="margin-top:6px"></p>
+<div class="k" id="k"></div>
+<div class="p"><div class="li" id="li"></div><div class="de" id="de"></div></div>
+<div class="dois"><div><h2>Agenda de <span id="agm"></span></h2><div class="ag" id="ag"></div><p class="le"><span><i style="background:#167a9c"></i>Reserva direta</span><span><i style="background:#c9a24a"></i>Plataforma</span><span><i style="background:var(--boia)"></i>Pedido por responder</span><span>Em cima, o dia. Em baixo, o fim de tarde.</span></p></div>
+<div><div class="ho"><h2>Próxima saída</h2><div id="ho"></div></div><div class="ho" style="margin-top:16px"><h2>Quanto fica nas plataformas</h2><div class="cm"><input type="range" id="com" min="10" max="30" value="20" aria-label="Comissão da plataforma"><b id="comv"></b></div><p id="comt" style="margin-top:6px"></p></div></div></div></div></section>
+
+<footer>Empresa, preços, pessoas e reservas de exemplo. Imagens geradas por computador, não mostram um barco, um local nem pessoas existentes. Feito por <a href="https://manka.pt">Manka</a></footer>
+<script id="fs" type="x-shader">#version 300 es
+precision highp float;
+uniform sampler2D tA,tM,tV,tD,tP,tN,tS,tK,tT;
+uniform vec2 res;uniform vec3 view,base;uniform vec2 water,bres;
+uniform float t,luz,mainU,jibU,vel,dia,por,noi,led,name,rise,amp;
+out vec4 o;
+const float HZ=540.;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.5+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.2;}
+vec2 uv(vec2 P){return P/vec2(1408.,792.);}
+vec3 tx(sampler2D s,vec2 P){vec2 u=uv(P);if(u.y<0.){vec3 a=textureLod(s,vec2(clamp(u.x,.02,.98),.03),5.).rgb,b=textureLod(s,vec2(clamp(u.x,.02,.98),.17),5.).rgb;return max(a+(a-b)*1.1*(1.-exp(u.y*3.6)),a*.55);}if(u.y<.03)return mix(textureLod(s,vec2(clamp(u.x,.02,.98),.03),5.).rgb,texture(s,vec2(u.x,max(u.y,.004))).rgb,smoothstep(-.0,.03,u.y));return texture(s,vec2(u.x,min(u.y,.997))).rgb;}
+vec2 wave(vec2 G){float a=0.,b=0.,m=1.,f=1.;vec2 d=vec2(.9,.45);for(int i=0;i<5;i++){float w=dot(G,d)*f+t*(.9+float(i)*.34);a+=cos(w)*d.x*m;b+=sin(w*1.03+1.)*d.y*m;d=mat2(.6,.8,-.8,.6)*d;f*=1.72;m*=.66;}return vec2(a,b);}
+float blur(vec2 P,float l){vec2 q=(P*base.z+base.xy)/bres;return textureLod(tT,clamp(q,0.,1.),l).r;}
+float txt(vec2 P){vec2 q=(P*base.z+base.xy)/bres;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;return texture(tT,q).r;}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y),P=(px-view.xy)/view.z;
+ float sea=step(HZ,P.y),d=max(P.y-HZ,0.);
+ /* ecrãs altos: a água estica para baixo */
+ vec2 Q=P;if(d>50.)Q.y=HZ+50.+(d-50.)*water.x;
+ float dq=Q.y-HZ;
+ /* o barco balança: roda à volta da linha de água */
+ float bw=smoothstep(430.,560.,Q.x)*(1.-smoothstep(970.,1100.,Q.x))*smoothstep(-40.,90.,Q.y)*(1.-smoothstep(575.,640.,Q.y));
+ float an=.0052*sin(t*.75)*amp;vec2 r=Q-vec2(745.,578.);vec2 sway=vec2(-r.y,r.x)*an*bw+vec2(0.,1.3*sin(t*.93+1.)*bw*amp);
+ vec2 B=Q+sway;
+ vec3 K=texture(tK,uv(B)).rgb;float W=sea*texture(tK,uv(Q)).g;
+ /* ondulação */
+ vec2 G=vec2((P.x-704.)*.9,300.)/(d+14.)*vec2(1.,9.)+vec2(0.,t*.10);
+ vec2 wv=wave(G*1.1);float per=smoothstep(0.,150.,dq);
+ vec2 R=mix(B,Q+wv*vec2(4.6,3.0)*per*amp+vec2(wv.x*.7,0.)*smoothstep(4.,30.,dq)*amp,W);
+ if(W>.5)R.y=max(R.y,HZ+1.);
+ float n=fb(P*.006+4.);
+ /* aurora para manhã: a luz entra pela esquerda */
+ vec3 A=tx(tA,R),M=tx(tM,R),V=tx(tV,R),c;
+ float s1=smoothstep(0.,.5,luz*1.6-P.x/1408.*.75-(n-.5)*.3);
+ c=mix(A,M,s1);float sh=mix(.62,1.,s1);
+ /* velas: içadas da retranca para cima, a genoa pelo estai */
+ float hide=0.;
+ vec2 dm=vec2(-4.,1.)*0.;float ym=(1.-mainU)*342.,yj=(1.-jibU)*330.;
+ vec2 PM=B-vec2(-.018*ym,ym),PJ=B-vec2(-.335*yj,yj);
+ float mm=texture(tS,uv(PM)).r*step(B.y,487.)*step(.001,mainU),mj=texture(tS,uv(PJ)).g*step(B.y,502.)*step(.001,jibU);
+ float fl=.03*sin(B.y*.045-t*3.1+B.x*.02);
+ vec3 cm=tx(tV,PM)*(1.+fl*(1.-mainU*.75)),cj=tx(tV,PJ)*(1.+fl*(1.-jibU*.75));
+ vec3 tint=mix(vec3(.60,.63,.80),vec3(1.),s1);
+ c=mix(c,cj*tint,mj);c=mix(c,cm*tint,mm);hide=max(mm,mj);
+ c=mix(c,V,vel*(1.-hide)*s1);
+ /* meio-dia */
+ if(dia>0.){float s=smoothstep(0.,.4,dia*1.4-abs(P.x-704.)/1408.*.5-(n-.5)*.2);if(dia>=1.)s=1.;vec3 D=tx(tD,R);
+  float ca=pow(1.-abs(sin(fb(G*.55+t*.12)*9.)),6.)*W*per*.16;D+=ca*vec3(.9,1.,.9);c=mix(c,D,s*(1.-hide));}
+ /* pôr do sol: o calor abre a partir do sol, atrás da falésia */
+ float ds=distance(P*vec2(1.,1.15),vec2(285.,590.));
+ if(por>0.){float s=smoothstep(0.,.45,por*1.65-ds/1250.-(n-.5)*.16);if(por>=1.)s=1.;vec3 S=tx(tP,R);S+=vec3(1.,.55,.22)*exp(-ds/150.)*.30*(1.+.06*sin(t));
+  float gl=smoothstep(.80,.97,ns(G*vec2(3.,2.4)+vec2(t*.5,0.)))*exp(-abs(P.x-285.)/250.)*W*smoothstep(0.,40.,d);S+=gl*vec3(1.,.72,.38)*.7;c=mix(c,S,s);}
+ /* noite: fecha de cima e da direita, depois acendem-se as luzes */
+ float warm=0.;
+ if(noi>0.){float s=smoothstep(0.,.5,noi*1.7-(1.-P.x/1408.)*.45-clamp(P.y/792.,0.,1.)*.45-(n-.5)*.2);if(noi>=1.)s=1.;
+  vec3 N=tx(tN,R);warm=smoothstep(-.02,.13,N.r-N.b*.85);float zone=smoothstep(500.,560.,Q.x)*(1.-smoothstep(960.,1060.,Q.x))*step(70.,Q.y);warm*=zone;
+  vec3 off=vec3(dot(N,vec3(.33)))*vec3(.16,.26,.42);float fk=led*(1.+.05*sin(t*7.+P.x*.2)*step(.2,warm));N=mix(N,mix(off,N*1.12,clamp(fk,0.,1.1)),warm);
+  N=N*1.12+vec3(.004,.010,.022);
+  if(sea<.5){vec2 g=floor(P/7.),f=fract(P/7.)-.5;float q=h1(g);float st=step(.982,q)*smoothstep(.22,.02,length(f-(vec2(h1(g+3.),h1(g+9.))-.5)*.6));N+=st*(.35+.4*sin(t*(1.+q*2.)+q*90.))*(1.-clamp(P.y/HZ,0.,1.)*.8)*K.r*vec3(.8,.9,1.);}
+  c=mix(c,N,s);}
+ K.r=mix(K.r,K.b,s1*(1.-smoothstep(.2,.8,dia)));
+ {float ge=texture(tS,uv(B)).b;float on=B.x<700.?por*(1.-smoothstep(.3,.6,noi)):por;K.r=min(K.r,mix(1.,ge,smoothstep(.4,.8,on)));}
+ /* o nome: de pé no mar, atrás do barco */
+ float nite=smoothstep(.35,.9,noi),lum=mix(1.,.96,nite);
+ vec3 ink=mix(vec3(1.,.99,.97),vec3(1.,.975,.92),por);ink=mix(ink,vec3(1.,.93,.79),nite);
+ vec2 T=P+vec2(0.,-rise);
+ if(P.y<HZ){float a=txt(T);float sk=K.r*(1.-hide);
+  if(P.y<0.)sk=1.;float fade=mix(1.,.86,smoothstep(HZ-60.,HZ,P.y));
+  float glow=0.;if(nite>0.){glow=blur(T,4.)*.45+blur(T,5.5)*.5+blur(T,7.)*.45;}
+  c+=glow*nite*sk*vec3(.42,.24,.09)*.75;
+  c=mix(c,ink*lum,a*sk*name*fade*mix(1.,.95,nite));}
+ else{vec2 m=vec2(P.x+wv.x*(1.5+per*7.)*amp,HZ-(P.y-HZ)*1.06+wv.y*(3.+per*11.)*amp);
+  float a=blur(m+vec2(0.,-rise),1.4+per*1.6);float br=.72+.5*ns(vec2(P.x*.012,G.y*2.6));
+  float k=a*W*name*mix(.40,.50,nite)*exp(-d/260.)*br*mix(1.,.55,dia*(1.-por));
+  float hullsh=1.-smoothstep(520.,560.,P.x)*(1.-smoothstep(930.,980.,P.x))*(1.-smoothstep(60.,170.,d))*.8;
+  c=mix(c,ink,clamp(k*hullsh,0.,.8));}
+ /* neblina da manhã, sobre a água e no pé das letras */
+ float fg=exp(-pow((P.y-HZ+4.)/34.,2.))*(.35+.9*fb(vec2(P.x*.004+t*.03,P.y*.018)))*(1.-smoothstep(.0,.7,luz));
+ c=mix(c,vec3(.80,.77,.88),clamp(fg*.62,0.,.7)*mix(.25,1.,1.-bw));
+ o=vec4(c+(h1(px)-.5)/255.,1.);}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+try{history.scrollRestoration='manual'}catch{}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* nome da empresa: vem do link (#nome-da-empresa) */
+const fromHash=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}return h.replace(/-+/g,' ').replace(/\bnautica\b/gi,'náutica').replace(/\bmare\b/gi,'maré').trim().slice(0,34)};
+let company=fromHash()||'Rumo Manso';
+/* o deslizar só escolhe a cena; cada mudança corre sozinha até ao fim */
+const IN=[.015,.30,.60,.88],FIM=[0,.40,.60,.79,1],ATO=[[.085,.375,3.4],[.42,.565,1.9],[.655,.775,1.7],[.805,.93,2.2]],alvo=()=>FIM[IN.filter(x=>P>=x).length];
+let W=innerWidth,H=innerHeight,P=0,F=0,V={x:0,y:0,k:1},B0=V;
+const HZ=540,CX=752;
+function view(z){const tall=W/H<1;let k,x,y;
+ if(tall){k=W/(1408*(W<600?.36:.5));k*=z;x=W/2-CX*k;y=H*.56-HZ*k}
+ else{const k0=Math.max(W/1408,H/792);k=k0*z;const y0=(H-792*k0)*.4;x=W/2-704*k0-(k-k0)*CX;y=y0+HZ*k0-HZ*k}
+ return{x,y,k}}
+/* ---------- WebGL ---------- */
+let gl,cv,pg,U={},texT,q=1,dirty=true,T0=0,ready=false;
+const u=n=>U[n]??(U[n]=gl.getUniformLocation(pg,n));
+const par=(m)=>{for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,m?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(3553,a,b)};
+const split=(w,n)=>{if(n===1)return[w.join(' ')];let b=null;const go=(i,k,acc)=>{if(k===1){const l=[...acc,w.slice(i).join(' ')],m=Math.max(...l.map(s=>s.length));if(!b||m<b.m)b={m,l};return}for(let j=i+1;j<=w.length-k+1;j++)go(j,k-1,[...acc,w.slice(i,j).join(' ')])};go(0,n,[]);return b.l};
+const FF='"Sofia Sans Extra Condensed",Impact,sans-serif';
+function nameTex(){const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2),w=c.width=Math.min(2560,Math.round(W*d)),r=w/W;c.height=Math.round(H*r);const x=c.getContext('2d');
+ B0=view(1);const tall=W/H<1;let foot=tall?B0.y+452*B0.k:B0.y+(HZ+3)*B0.k,top=H<520?40:Math.max(52,H*.085);let room=foot-top;
+ const words=company.toUpperCase().split(/\s+/),CAP=.70;let best=null,LH=.80;
+ const fit=()=>{best=null;for(let n=1;n<=Math.min(3,words.length);n++){const ls=split(words,n);LH=ls.slice(1).some(l=>/[À-ÖØ-Ý]/.test(l))?.96:.80;x.font='800 100px '+FF;const m=Math.max(...ls.map(l=>x.measureText(l).width));
+  const fs=Math.min(W*(tall?.9:.74)/m*100,room*(tall?.96:.90)/(CAP+(n-1)*LH));if(!tall&&n===1&&fs*CAP>H*.165){best={fs,ls,n,LH};break}if(!best||fs*n**.5>best.v*1.06)best={fs,ls,n,LH,v:fs*n**.5}}LH=best.LH};fit();
+ if(!tall){x.font=`800 ${best.fs}px ${FF}`;if(x.measureText(best.ls.at(-1)).width<.52*1408*B0.k){foot=B0.y+455*B0.k;room=foot-top;fit()}}
+ x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.scale(r,r);x.font=`800 ${best.fs}px ${FF}`;x.textAlign='center';x.fillStyle='#fff';
+ best.ls.forEach((l,i)=>x.fillText(l,W/2,foot-(best.n-1-i)*best.fs*LH));
+ nameTex.h=(best.fs*(CAP+(best.n-1)*LH)+(B0.y+HZ*B0.k-foot))/B0.k;
+ gl.activeTexture(gl.TEXTURE8);gl.bindTexture(3553,texT);gl.texImage2D(3553,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c);gl.generateMipmap(3553);par(true);dirty=true}
+async function boot(){
+ cv=document.createElement('canvas');gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)throw Error('sem WebGL2');
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}'));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,$('fs').textContent.trim()));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));gl.useProgram(pg);
+ const sf=W>900&&W*Math.min(devicePixelRatio||1,2)>1400?'':'-s';
+ const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(s));i.src=s});
+ const mk=(n,name,im)=>{const t=mk[n]??(mk[n]=gl.createTexture());gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(3553,t);if(im){gl.texImage2D(3553,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(3553)}else gl.texImage2D(3553,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([125,139,196,255]));par(!!im);gl.uniform1i(u(name),n)};
+ const FS=[['tA','aurora'+sf+'.jpg'],['tM','manha'+sf+'.jpg'],['tV','velas'+sf+'.jpg'],['tD','dia'+sf+'.jpg'],['tP','por'+sf+'.jpg'],['tN','noite'+sf+'.jpg'],['tS','panos.png'],['tK','mascaras.png']];
+ FS.forEach(([n],i)=>mk(i,n));
+ const get=i=>img(FS[i][1]).then(im=>{mk(i,FS[i][0],im);dirty=true});
+ texT=gl.createTexture();gl.uniform1i(u('tT'),8);
+ await Promise.all([get(0),get(7),Promise.race([document.fonts.load('800 100px "Sofia Sans Extra Condensed"','AÇÃ'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{})]);
+ const rest=Promise.all([1,2,6,3,4,5].map(get));
+ size();nameTex();$('stage').append(cv);T0=performance.now();ready=true;layout();draw(T0);$('stage').classList.add('on');
+ if(!self.__hold){requestAnimationFrame(loop);rest.then(auto)}else await rest;self.__ready=1}
+function size(){if(!cv)return;const d=Math.min(devicePixelRatio||1,1.75)*q;cv.width=Math.round(W*d);cv.height=Math.round(H*d);dirty=true}
+const caps=[...document.querySelectorAll('.c')];
+function layout(){const r=$('film').getBoundingClientRect();P=cl(-r.top/Math.max(1,r.height-innerHeight));$('pr').style.transform=`scaleX(${P})`;const b=view(1),i=$('first').style;i.left=b.x+'px';i.top=b.y+'px';i.width=1408*b.k+'px';if(still&&!self.__hold)F=alvo();pinta()}
+function anda(dt){const a=alvo();if(F===a)return;if(!P&&F>.45){F=0;pinta();return}const w=a>F?1:-1,q=F+w*1e-4,t=ATO.find(x=>q>x[0]&&q<x[1]),longe=w<0||FIM.indexOf(a)>FIM.filter(x=>x<=F).length;
+ const v=(t?(t[1]-t[0])/t[2]:1.2)*(longe?2.2:1);let n=F+w*v*dt;for(const x of ATO.flatMap(x=>[x[0],x[1]]))if((x-F)*(x-n)<0)n=x+w*2e-4;F=w>0?Math.min(a,n):Math.max(a,n);pinta()}
+function pinta(){V=view(1+.09*ss(0,1,F));
+ for(const c of caps){const a=+c.dataset.a,b=+c.dataset.b,o=ss(a,a+.025,F)*(1-ss(b-.02,b,F));c.style.opacity=o;c.style.visibility=o<.01?'hidden':'visible';c.style.transform=still?'':`translateY(${(1-ss(a,a+.04,F))*34}px)`}}
+function draw(now){const d=cv.width/W,s=(now-T0)/1000,f=(n,v)=>gl.uniform1f(u(n),v),p=F;const it=still?1:cl((s-.25)/2.6),e=1-Math.pow(1-it,3);
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u('res'),cv.width,cv.height);gl.uniform3f(u('view'),V.x*d,V.y*d,V.k*d);gl.uniform3f(u('base'),B0.x,B0.y,B0.k);gl.uniform2f(u('bres'),W,H);
+ const need=(H-V.y)/V.k-HZ;gl.uniform2f(u('water'),Math.min(1,(247-50)/Math.max(1,need-50)),0);
+ f('t',s+30);f('amp',still?0:1);f('luz',cl((p-.085)/.15));
+ const ho=(a,b,c,g)=>{const x=cl((p-a)/(b-a));return (1-Math.pow(1-x,2.2))*(1-ss(c,g,p))};
+ f('mainU',ho(.18,.33,.445,.52));f('jibU',ho(.225,.36,.44,.505));f('vel',ss(.33,.365,p)*(1-ss(.425,.445,p)));
+ f('dia',cl((p-.455)/.10));f('por',cl((p-.655)/.115));f('noi',cl((p-.805)/.095));f('led',(x=>x<=0?0:x>=1?1:x<.2?.7:x<.34?.1:x<.5?.85:x<.6?.35:.35+.65*(x-.6)/.4)(cl((p-.875)/.05)));
+ f('name',1);f('rise',(1-e)*(nameTex.h+14));gl.drawArrays(4,0,3)}
+let last=0,acc=0,cnt=0,stop=false;
+function loop(now){requestAnimationFrame(loop);if(document.hidden||document.body.classList.contains('dono')||scrollY>$('film').offsetHeight)return;if(still&&!dirty)return;
+ const dt=now-last;last=now;if(dt<200){acc+=dt;if(++cnt===40){const a=acc/40;acc=cnt=0;if(a>26&&q>.55){q*=.8;size()}}}
+ anda(Math.min(dt,50)/1000);dirty=false;draw(now)}
+for(const n of['wheel','touchstart','pointerdown','keydown'])addEventListener(n,()=>stop=true,{passive:true});
+function auto(){if(still||scrollY>40)return;const s=performance.now()+2400,D=17000;let prev=null;const k=t=>{if(stop||(prev!==null&&Math.abs(scrollY-prev)>80))return;const p=cl((t-s)/D);if(p>0){prev=p*($('film').offsetHeight-innerHeight);scrollTo(0,prev)}if(p<1)requestAnimationFrame(k)};requestAnimationFrame(k)}
+addEventListener('scroll',()=>{layout();dirty=true},{passive:true});
+addEventListener('hashchange',()=>{const n=fromHash();if(n){company=n;$('big').textContent=n;if(ready)nameTex();self.__names?.()}});
+new ResizeObserver(()=>{const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!w||(w===W&&h===H))return;W=w;H=h;size();if(ready)nameTex();layout();dirty=true}).observe($('stage'));
+W=$('stage').clientWidth;H=$('stage').clientHeight;$('big').textContent=company;layout();
+boot().catch(e=>{console.error(e);gl=null;cv?.remove();$('stage').classList.remove('on')});
+self.__stop=()=>stop=true;self.__nome=n=>{company=n.trim().slice(0,34)||company;$('big').textContent=company;if(ready)nameTex();T0=performance.now()};self.__company=()=>company;
+self.__at=(p,s=20)=>{stop=true;scrollTo(0,p*($('film').offsetHeight-innerHeight));layout();F=p;pinta();T0=0;draw(s*1000)};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},eur=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g,'.')+'\u00a0€';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let L='pt';const t=(p,e)=>L==='en'?e:p;
+/* ---------- PASSEIOS E PREÇOS DE EXEMPLO: trocar pela tabela da empresa ---------- */
+const T={sol:{n:['Pôr do sol','Sunset'],h:2,a:19,b:21,p:290,im:'familia2.jpg',alt:['Família no convés ao pôr do sol','Family on deck at sunset'],d:['Sai quando o calor abranda. Um copo de vinho branco, sumo para os miúdos e o sol a descer devagar.','Leave when the heat eases off. A glass of white wine, juice for the kids and the sun going down slowly.'],i:[['Bebidas de boas-vindas','Welcome drinks'],['Mantas a bordo para o regresso','Blankets on board for the way back']]},
+mar:{n:['Enseadas e mergulhos','Coves and swimming'],h:6,a:10,b:16,p:690,im:'amigos.jpg',alt:['Amigos a almoçar a bordo','Friends having lunch on board'],d:['Duas enseadas, mergulhos entre uma e outra, e um almoço sem pressa à sombra do toldo.','Two coves, a swim at each, and a slow lunch in the shade of the awning.'],i:[['Máscaras e barbatanas','Masks and fins'],['Fruta, água e refrescos','Fruit, water and soft drinks']]},
+dia:{n:['O dia inteiro','The whole day'],h:11,a:10,b:21,p:980,im:'mergulho.jpg',alt:['Um casal a nadar junto ao barco','A couple swimming by the boat'],d:['Da primeira enseada ao último raio de sol, sem olhar para o relógio.','From the first cove to the last light, without looking at the clock.'],i:[['Tudo o que há nos outros dois passeios','Everything in the other two trips'],['Prancha de paddle incluída','Paddle board included']]}};
+const X={alm:{n:['Almoço a bordo','Lunch on board'],p:24,pp:1},tab:{n:['Tábua de queijos e vinho','Cheese board and wine'],p:45},pad:{n:['Prancha de paddle','Paddle board'],p:30},bol:{n:['Bolo e decoração de aniversário','Birthday cake and decoration'],p:60},fot:{n:['Fotógrafo durante uma hora','Photographer for one hour'],p:120}};
+const MES=[['junho','June'],['julho','July'],['agosto','August']],DS=[['seg','Mon'],['ter','Tue'],['qua','Wed'],['qui','Thu'],['sex','Fri'],['sáb','Sat'],['dom','Sun']];
+const DL=[['segunda','Monday'],['terça','Tuesday'],['quarta','Wednesday'],['quinta','Thursday'],['sexta','Friday'],['sábado','Saturday'],['domingo','Sunday']];
+const fl=(m,d,l)=>l==='en'?`${DL[dw(m,d)][1]} ${d} ${MES[m][1]}`:`${DL[dw(m,d)][0]}, ${d} de ${MES[m][0]}`;
+const N=(o)=>o.n[L==='en'?1:0],hr=o=>L==='en'?`${o.a}:00 to ${o.b}:00`:`das ${o.a}h às ${o.b}h`;
+const dt=(m,d)=>new Date(2027,5+m,d),dn=(m)=>new Date(2027,6+m,0).getDate(),dw=(m,d)=>(dt(m,d).getDay()+6)%7;
+const fd=(m,d,l=L)=>l==='en'?`${DS[dw(m,d)][1]} ${d} ${MES[m][1]}`:`${DS[dw(m,d)][0]}, ${d} de ${MES[m][0]}`;
+const val=r=>T[r.t].p+r.x.reduce((s,k)=>s+(X[k].pp?X[k].p*r.q:X[k].p),0);
+/* ---------- reservas de exemplo ---------- */
+const mk=(n,tel,t,m,d,q,x,st,o,l='pt',w='Ontem')=>({n,tel,t,m,d,q,x,st,o,l,w});
+let R=[mk('Emma Clarke','+44 7700 900 143','mar',0,12,6,['alm','pad'],'Novo','d','en','Há 2 horas'),mk('Família Nogueira','914 555 071','sol',0,19,5,['bol'],'Novo','d','pt','Esta manhã'),
+mk('Helena Prata','915 555 033','sol',0,2,2,['tab'],'Confirmado','d'),mk('Lukas Brandt','+49 30 23125 014','dia',0,5,8,['alm','fot'],'Confirmado','d','en'),mk('Rui Antunes','913 555 028','mar',0,9,7,['alm'],'Confirmado','d'),mk('Sofia Leal','916 555 040','sol',0,11,4,['tab'],'Confirmado','d'),
+...[['mar',0,3],['sol',0,6],['mar',0,13],['sol',0,13],['mar',0,20],['sol',0,24],['dia',0,26],['mar',0,27],['mar',1,3],['sol',1,4],['dia',1,10],['mar',1,17],['sol',1,17],['mar',1,24],['mar',2,7],['sol',2,7],['dia',2,14],['mar',2,21]].map(([t,m,d])=>mk('Reserva de plataforma','',t,m,d,6,[],'Confirmado','p'))];
+const busy=(m,d)=>{let a=0,b=0;for(const r of R)if(r.m===m&&r.d===d&&r.st!=='Proposta'){if(r.t!=='sol')a=r;if(r.t!=='mar')b=r}return[a,b]};
+const free=(t,m,d)=>{const[a,b]=busy(m,d);return t==='sol'?!b:t==='mar'?!a:!a&&!b};
+const S={t:'sol',m:0,d:16,q:4,x:['tab'],vm:0};
+/* ---------- o site ---------- */
+function trips(){$('trips').innerHTML=Object.entries(T).map(([k,o])=>`<article class="tr"><div class="ph"><img src="${o.im}" alt="${o.alt[L==='en'?1:0]}" loading="lazy"></div><div><p class="h">${o.h===11?t('Dia inteiro','Full day'):o.h+t(' horas',' hours')}, ${hr(o)}</p><h3>${N(o)}</h3><p class="d">${o.d[L==='en'?1:0]}</p><ul>${o.i.map(i=>`<li>${i[L==='en'?1:0]}</li>`).join('')}</ul><div class="pr"><b>${eur(o.p)}</b><span>${t(`o barco todo, ${eur(o.p/8)} por pessoa se forem 8`,`the whole boat, ${eur(o.p/8)} each if you are 8`)}</span></div><button class="bt" type="button" data-t="${k}">${t('Escolher este','Choose this one')}</button></div></article>`).join('')}
+function book(){const o=T[S.t];
+ $('op').innerHTML=Object.entries(T).map(([k,o])=>`<button type="button" data-t="${k}" aria-pressed="${k===S.t}"><b>${N(o)}</b><small>${o.h}\u00a0h, ${eur(o.p)}</small></button>`).join('');
+ const a=(o.a-8)/14*100;$('dl').style.left=a+'%';$('dl').style.width=(o.b-o.a)/14*100+'%';$('dl').textContent=o.h>2?`${o.a}h – ${o.b}h`.replace(' – ',t(' às ',' to ')):o.a+'h';
+ $('mn').textContent=MES[S.vm][L==='en'?1:0]+' 2027';$('mp').disabled=S.vm===0;$('mx').disabled=S.vm===2;
+ let c=DS.map(d=>`<span>${d[L==='en'?1:0]}</span>`).join('')+'<span></span>'.repeat(dw(S.vm,1));for(let d=1;d<=dn(S.vm);d++){const f=free(S.t,S.vm,d);c+=`<button type="button" data-d="${d}" ${f?'':'disabled'} aria-pressed="${S.m===S.vm&&S.d===d}" aria-label="${fd(S.vm,d)}${f?'':t(', ocupado',', taken')}">${d}</button>`}$('cg').innerHTML=c;
+ $('pn').textContent=S.q;$('ex').innerHTML=Object.entries(X).filter(([k])=>!(k==='pad'&&S.t==='dia')).map(([k,e])=>`<label><input type="checkbox" value="${k}" ${S.x.includes(k)?'checked':''}><span>${N(e)}</span>${eur(e.p)}${e.pp?t(' por pessoa',' each'):''}</label>`).join('');
+ for(const i of $$('#tim img'))i.classList.toggle('on',i.dataset.t===S.t);
+ const r={...S},v=val(r);$('tt').textContent=`${N(o)}, ${S.d?fd(S.m,S.d):t('escolha um dia','choose a day')}`;
+ $('tl').innerHTML=`<dt>${t('Barco com skipper','Boat with skipper')}</dt><dd>${eur(o.p)}</dd>`+S.x.map(k=>`<dt>${N(X[k])}</dt><dd>${eur(X[k].pp?X[k].p*S.q:X[k].p)}</dd>`).join('');
+ $('to').textContent=eur(v);$('tp').textContent=t(`${eur(v/S.q)} por pessoa para ${S.q}. Sinal de ${eur(v*.3)} para garantir o dia.`,`${eur(v/S.q)} each for ${S.q}. ${eur(v*.3)} deposit to hold the day.`)}
+const fix=()=>{if(S.t==='dia')S.x=S.x.filter(k=>k!=='pad');if(!S.d||!free(S.t,S.m,S.d)){let d=S.m===S.vm?(S.d||1):1,k=0;while(k++<31&&!free(S.t,S.vm,d))d=d%dn(S.vm)+1;S.m=S.vm;S.d=d}};
+const go=id=>{self.__stop?.();$(id).scrollIntoView({behavior:still?'auto':'smooth'})};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const b=e.target.closest('[data-t]');if(b&&b.tagName==='BUTTON'){S.t=b.dataset.t;fix();book();if(b.closest('.tr'))go('reserva')}});
+$('cg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=S.vm;S.d=+b.dataset.d;book();$('cg').querySelector(`[data-d="${S.d}"]`).focus()}});
+$('mp').onclick=()=>{S.vm--;book()};$('mx').onclick=()=>{S.vm++;book()};$('pm').onclick=()=>{S.q=Math.max(1,S.q-1);book()};$('pp').onclick=()=>{S.q=Math.min(8,S.q+1);book()};
+$('ex').addEventListener('change',e=>{S.x=$$('#ex input:checked').map(i=>i.value);const v=e.target.value;book();$('ex').querySelector(`[value=${v}]`).focus()});
+let last=null;const okt=()=>{const r=last;if(r)$('okt').textContent=t(`${N(T[r.t])}, ${fd(r.m,r.d)}, ${r.q} pessoas, ${eur(val(r))}. A resposta costuma chegar no próprio dia.`,`${N(T[r.t])}, ${fd(r.m,r.d)}, ${r.q} people, ${eur(val(r))}. You usually hear back the same day.`);};
+$('f2').addEventListener('submit',e=>{e.preventDefault();const r=mk($('nome').value,$('tel').value,S.t,S.m,S.d,S.q,[...S.x],'Novo','d',L,'Agora mesmo');R.unshift(r);cur=0;last=r;okt();$('f2').hidden=true;$('ok').hidden=false;panel();fix();book()});
+$('okn').onclick=()=>{$('ok').hidden=true;$('f2').hidden=false};
+/* o momento: duas fotografias que se cruzam com o deslizar */
+const mom=()=>{const r=$('mom').getBoundingClientRect(),p=cl(-r.top/Math.max(1,r.height-innerHeight));if(r.top>innerHeight||r.bottom<0)return;const[a,b]=$$('#mom img'),[c,d]=$$('#mom p'),k=p>.38?1:0;b.style.opacity=k;c.style.opacity=1-k;d.style.opacity=k;if(!still){a.style.transform=`scale(${1.10-.08*p})`;b.style.transform=`scale(${1.12-.10*p})`}};
+addEventListener('scroll',()=>{mom();$('bar').classList.toggle('s',scrollY>$('film').offsetHeight-innerHeight*.5)},{passive:true});
+/* ---------- painel do dono ---------- */
+let cur=0,am=0;
+const msg=r=>{const o=T[r.t],f=r.n.split(' ')[0]==='Família'?r.n:r.n.split(' ')[0],e=r.l==='en',v=val(r);
+ if(r.st==='Proposta')return e?`Hello ${f},\n\nWe can't go out on that day. I can offer you ${fl(r.pm,r.pd,'en')} at the same time and price. Shall I hold it for you?`:`Olá, ${f}.\n\nNesse dia não conseguimos sair. Posso propor ${fl(r.pm,r.pd,'pt')}, à mesma hora e pelo mesmo valor. Quer que o guarde?`;
+ return e?`Hello ${f},\n\nYour trip is confirmed: ${o.n[1]}, ${fl(r.m,r.d,'en')}, ${o.a}:00 to ${o.b}:00, ${r.q} people. The total is ${eur(v)} and the deposit is ${eur(v*.3)}. See you at the marina 15 minutes before.`:`Olá, ${f}.\n\nO passeio está confirmado: ${o.n[0]}, ${fl(r.m,r.d,'pt')}, das ${o.a}h às ${o.b}h, ${r.q} pessoas. O total é ${eur(v)} e o sinal ${eur(v*.3)}. Encontramo-nos na marina 15 minutos antes.`};
+function panel(){const D=R.filter(r=>r.o==='d'),nv=D.filter(r=>r.st==='Novo').length,q=L;L='pt';
+ $('d1').textContent=nv?`${nv===1?'Um pedido':nv+' pedidos'} por responder`:'Tudo respondido';$('d2').textContent=self.__company?`${cap(self.__company())}, reservas de verão 2027`:'';$('bn').hidden=!nv;$('bn').textContent=nv;
+ const J=R.filter(r=>r.st==='Confirmado'),s=a=>a.reduce((x,r)=>x+val(r),0),di=s(J.filter(r=>r.o==='d')),pl=s(J.filter(r=>r.o==='p')),cm=+$('com').value/100;
+ $('k').innerHTML=`<div>Reservas diretas confirmadas<b>${eur(di)}</b></div><div>Através de plataformas<b>${eur(pl)}</b></div><div>À espera da sua resposta<b>${eur(s(D.filter(r=>r.st==='Novo')))}</b></div>`;
+ $('comv').textContent=Math.round(cm*100)+'%';$('comt').textContent=`Com uma comissão de ${Math.round(cm*100)}%, as reservas de plataforma deste verão custam ${eur(pl*cm)}. As diretas já lhe pouparam ${eur(di*cm)}.`;
+ $('li').innerHTML=D.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===cur}"><span><b>${esc(r.n)}</b><small>${T[r.t].n[0]}, ${fd(r.m,r.d)}</small></span><em>${eur(val(r))}<br><span class="ta ${r.st}">${r.st==='Proposta'?'Nova data':r.st}</span></em></button>`).join('');
+ const r=D[cur],o=T[r.t],el=(r.st==='Novo'&&R.some(z=>z!==r&&z.st==='Confirmado'&&z.m===r.m&&z.d===r.d&&(z.t==='dia'||r.t==='dia'||z.t===r.t)));
+ $('de').innerHTML=`<span class="ta ${r.st}">${r.st==='Proposta'?'Nova data proposta':r.st}</span><h3>${esc(r.n)}</h3><dl><dt>Passeio</dt><dd>${o.n[0]}, das ${o.a}h às ${o.b}h</dd><dt>Dia</dt><dd>${fd(r.m,r.d)}</dd><dt>A bordo</dt><dd>${r.q} ${r.q===1?'pessoa':'pessoas'}</dd><dt>Extras</dt><dd>${r.x.map(k=>X[k].n[0]).join(', ')||'Sem extras'}</dd><dt>Contacto</dt><dd>${esc(r.tel)}${r.l==='en'?', em inglês':''}</dd><dt>Pedido feito</dt><dd>${r.w}</dd><dt>Total</dt><dd><b>${eur(val(r))}</b>, sinal ${eur(val(r)*.3)}</dd></dl>`+(r.st==='Novo'?`${el?'<p>Esse horário já tem uma reserva.</p>':''}<div class="a"><button class="bt" type="button" data-a="ok" ${el?'disabled style="opacity:.4"':''}>Confirmar</button><button class="bt o" type="button" data-a="alt">Propor outro dia</button></div>`:`<p class="lb" style="margin:0">Mensagem pronta para o cliente</p><blockquote>${esc(msg(r))}</blockquote>`);
+ $('agm').innerHTML=`${MES[am][0]} <button type="button" class="bt o" id="amb" style="min-height:44px;padding:0 14px;font-size:15px;margin-left:8px">Ver ${MES[(am+1)%3][0]}</button>`;
+ let g=DS.map(d=>`<span>${d[0]}</span>`).join('')+'<span></span>'.repeat(dw(am,1));for(let d=1;d<=dn(am);d++){const b=busy(am,d).map(z=>z?(z.st==='Novo'?'n':z.o):'');g+=`<div>${d}<i class="${b[0]}"></i><i class="${b[1]}"></i></div>`}$('ag').innerHTML=g;
+ const n=D.filter(z=>z.st==='Confirmado').sort((a,b)=>dt(a.m,a.d)-dt(b.m,b.d))[0];$('ho').innerHTML=n?`<ul><li><span>${fd(n.m,n.d)}</span><span>das ${T[n.t].a}h às ${T[n.t].b}h</span></li><li><span>${esc(n.n)}</span><span>${n.q} pessoas</span></li>${n.x.map(k=>`<li><span>Preparar</span><span>${X[k].n[0]}${X[k].pp?' para '+n.q:''}</span></li>`).join('')}</ul>`:'<p>Sem saídas marcadas.</p>';L=q}
+const cap=s=>s.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+$('li').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;panel();if(innerWidth<861)$('de').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}});
+$('de').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const r=R.filter(r=>r.o==='d')[cur];if(b.dataset.a==='ok')r.st='Confirmado';else{let m=r.m,d=r.d,k=0;do{d++;if(d>dn(m)){d=1;m=(m+1)%3}}while(k++<60&&!free(r.t,m,d));r.pm=m;r.pd=d;r.st='Proposta'}panel();book()});
+$('agm').addEventListener('click',e=>{if(e.target.id==='amb'){am=(am+1)%3;panel()}});$('com').addEventListener('input',panel);
+/* ---------- trocar de lado, língua e nome ---------- */
+let ys=0;function side(v){self.__stop?.();const d=v==='dono';if(d===document.body.classList.contains('dono'))return;if(d)ys=scrollY;document.body.classList.toggle('dono',d);for(const b of $$('.sw button'))b.setAttribute('aria-pressed',b.dataset.v===v);if(d){am=R.filter(r=>r.o==='d')[cur].m;panel()}scrollTo(0,d?0:ys)}
+$$('.sw button').forEach(b=>b.onclick=()=>side(b.dataset.v));$('oks').onclick=$('opn').onclick=()=>side('dono');
+$('lang').onclick=()=>{L=L==='pt'?'en':'pt';$('lang').textContent=L==='pt'?'EN':'PT';$('lang').setAttribute('aria-label',L==='pt'?'Mudar para inglês':'Mudar para português');for(const e of $$('[data-en]')){e.dataset.pt??=e.textContent;e.textContent=e.dataset[L]}trips();book();okt()};
+$('try').addEventListener('submit',e=>{e.preventDefault();self.__nome($('emp').value);scrollTo(0,0)});
+self.__names=()=>{$('emp').value=cap(self.__company());panel()};
+trips();book();self.__names();mom();
+}
+</script>
+
+<script src="../contador.js" data-pagina="barcos" data-empresa="link" defer></script>
+</body>
+</html>
