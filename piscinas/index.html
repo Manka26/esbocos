@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
 .cta{white-space:nowrap;background:var(--sun);color:var(--ink);border:0;border-radius:12px;min-height:52px;padding:0 26px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+@media(min-width:560px) and (max-width:900px){.lados{left:auto!important;right:12px!important;top:10px!important}.lados button{flex:none!important;padding:0 16px!important}.tag{top:22px!important;left:18px!important;right:auto!important;text-align:left!important}}</style>
 </head>
 <body>
 <style>
@@ -128,7 +128,7 @@ footer{background:#06262ffe;color:#b9d6dc;padding:22px 0;font-size:15px}footer a
 <script id="fs" type="x-shader">#version 300 es
 precision highp float;
 uniform sampler2D tL,tE,tC,tF,tN,tM,tS,tT;
-uniform vec2 res;uniform vec3 view;uniform float t,dig,con,fin,ngt,sim,simN,led,cover,name,nameY,shape,turn,zn;
+uniform vec2 res;uniform vec3 view;uniform float frente,t,dig,con,fin,ngt,sim,simN,led,cover,name,nameY,shape,turn,zn;
 uniform vec3 size,tile,stone;uniform float mat;
 out vec4 o;
 const float XC=352.,YH=193.4,F=547.,HC=2.6;
@@ -239,7 +239,7 @@ void main(){
  }else c=L;
  if(sim>0.){float ins;vec3 s=simul(P,ins);c=mix(c,s,sim);}
  if(name>0.){vec2 tuv=vec2(px.x/res.x,(px.y+nameY)/res.y);float a=texture(tT,tuv).a;float sk=P.y<1.5?1.:texture(tS,uv(P)).r;if(P.y>170.)sk=0.;
-  c=mix(c,vec3(1.),a*sk*name*.96);}
+  c=mix(c,vec3(1.),a*max(sk,frente)*name*.96);}
  o=vec4(c,1.);}
 </script>
 <script>
@@ -300,7 +300,7 @@ function anda(dt){const a=alvo();if(filmP===a)return;if(!filmY&&filmP>.4){filmP=
  const w=a>filmP?1:-1,q=filmP+w*1e-4,t=ATO.find(x=>q>x[0]&&q<x[1]),longe=w<0||FIM.indexOf(a)>FIM.filter(x=>x<=filmP).length,v=(t?(t[1]-t[0])/t[2]:1.2)*(longe?2.2:1);
  let n=filmP+w*v*dt;for(const x of ATO.flatMap(x=>[x[0],x[1]]))if((x-filmP)*(x-n)<0)n=x+w*2e-4;filmP=w>0?Math.min(a,n):Math.max(a,n);layout()}
 const fit=(w,h,vis)=>{const iw=Math.min(Math.max(w,h*16/9),w/vis);const k=iw/704;return{x:w/2-352*k,y:h-396*k,k}};
-const film=z=>{const a=fit(W,H,W<H?.36:.6),roof=Math.max(a.y+128*a.k,H*(W<H?.3:.33)),k=a.k*z;return{x:W/2-352*k,y:roof-128*k,k}};
+const film=z=>{const a=fit(W,H,W<H?.36:.6),roof=Math.max(a.y+128*a.k,H*(W<H?.3:W<=900||H<620?.42:.33)),k=a.k*z;return{x:W/2-352*k,y:roof-128*k,k}};
 const mob=()=>W<=900,simRect=()=>mob()?[W,Math.round(H*.48)]:[W-400,H];
 const toPx=(X,Z)=>{const v=YH+FL*HC/Z,u=XC+FL*X/Z;return[V.x+u*V.k,V.y+v*V.k]};
 function handles(){const zn=ZN(),L=S.turn?S.wid:S.len,B=S.turn?S.len:S.wid;const a=toPx(0,zn+L+.18),b=toPx(B/2+.18,zn+L*(S.shape==='l'&&!S.turn?.72:.42));
@@ -329,15 +329,26 @@ function layout(){if(document.body.classList.contains('dono'))return;const f=$('
  if(simP>.9)handles()}
 
 /* ---------- WebGL ---------- */
-let gl,U={},pg,cv,ready=false,q=1,T0=0,hold=self.__hold;
+let frente=0,gl,U={},pg,cv,ready=false,q=1,T0=0,hold=self.__hold;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+/* o nome fica sempre inteiro dentro do céu livre, em qualquer janela */
+let SKY=null;
+const skyMap=i=>{const c=document.createElement('canvas');c.width=704;c.height=396;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,704,396);const d=x.getImageData(0,0,704,396).data;SKY=new Uint8Array(704*396);for(let k=0;k<SKY.length;k++)SKY[k]=d[k*4]>150?1:0};
+const F0='Outfit,system-ui,sans-serif';
+function skyFree(x0,y0,x1,y1,zs){const nx=48,ny=10;for(const A of zs)for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const X=x0+(x1-x0)*i/nx,Y=y0+(y1-y0)*j/ny;if(X<8||X>W-8)return false;const u=Math.round((X-A.x)/A.k),v=Math.round((Y-A.y)/A.k);if(v<2)continue;if(v>395||u<0||u>703||!SKY[v*704+u])return false}return true}
 function nameTex(){const c=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2),w=c.width=Math.min(2048,Math.round(W*d)),r=w/W;c.height=Math.round(H*r);const x=c.getContext('2d');
- const A=film(1),roof=A.y+128*A.k,topo=W<=900?Math.max(94,H*.10):Math.max(70,H*.085);const words=company.split(/\s+/);let best=null;
- for(let n=1;n<=Math.min(3,words.length);n++){const ls=split(words,n);x.font='700 100px Outfit,system-ui,sans-serif';const m=Math.max(...ls.map(l=>x.measureText(l).width));
-  const hAvail=W<H?(roof-topo)*.9:(roof-topo)*.86;const fs=Math.min((W*(W<H?.88:.60))/m*100,hAvail/(n*.86));if(!best||fs>best.fs*1.12)best={fs,ls,n}}
- x.scale(r,r);x.font=`700 ${best.fs}px Outfit,system-ui,sans-serif`;x.textAlign='center';x.fillStyle='#fff';try{x.letterSpacing=(-.03*best.fs)+'px'}catch{}
- const total=best.n*best.fs*.86,top=topo+Math.max(0,(roof-topo-total)*(W<H?.5:.15));
- best.ls.forEach((l,i)=>x.fillText(l,W/2,top+best.fs*(.76+i*.86)));
+ const zs=[film(1),film(1.05),film(1.10)],A=zs[0],roof=A.y+128*A.k,topo=W<560?Math.max(94,H*.10):Math.max(64,H*.075);const words=company.split(/\s+/);let best=null;
+ const desce=l=>/[gjpqyQç,]/.test(l)?.2:.01;
+ for(let n=1;n<=Math.min(3,words.length);n++){const ls=split(words,n);x.font='700 100px '+F0;const ms=ls.map(l=>x.measureText(l).width*(1-.0)/100-.03*l.length+.03),m=Math.max(...ms),max=Math.min(W*(W<H?.88:.62)/m,(roof-topo)/(n*.86));
+  busca:for(let fs=max;fs>Math.max(16,best?best.fs*1.12:0);fs*=.96)for(let ty=0;ty<=8;ty++){const top=topo+Math.max(0,(roof-topo-fs*.86*n))*ty/8;
+   for(let k=0;k<=12;k++){const mx=W/2+(k%2?1:-1)*Math.ceil(k/2)*W*.02;
+    if(ls.every((l,i)=>{const y=top+fs*(.76+i*.86);return skyFree(mx-ms[i]*fs/2-fs*.06,y-fs*.76,mx+ms[i]*fs/2+fs*.06,y+fs*desce(l),zs)})){best={fs,ls,n,top,mx};break busca}}}}
+ const min=W<H?W*.09:W*.042;frente=0;
+ if(!best||best.fs<min){frente=1;const ls=split(words,Math.min(words.length,W<H?3:2));x.font='700 100px '+F0;const m=Math.max(...ls.map(l=>x.measureText(l).width));best={ls,n:ls.length,fs:Math.min(W*.8/m*100,W*.075),top:topo,mx:W/2}}
+ else if(W<H){let t=best.top;const f=best.fs,ms=best.ls.map(l=>{x.font='700 100px '+F0;return x.measureText(l).width/100});const alvo=topo+(roof-topo-best.n*f*.86)*.5;if(alvo>t&&best.ls.every((l,i)=>{const y=alvo+f*(.76+i*.86);return skyFree(best.mx-ms[i]*f/2,y-f*.76,best.mx+ms[i]*f/2,y+f*desce(l),zs)}))best.top=alvo}
+ self.__nome={...best,frente,W,H};
+ x.scale(r,r);x.font=`700 ${best.fs}px ${F0}`;x.textAlign='center';x.fillStyle='#fff';try{x.letterSpacing=(-.03*best.fs)+'px'}catch{}
+ best.ls.forEach((l,i)=>x.fillText(l,best.mx,best.top+best.fs*(.76+i*.86)));
  gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,T.tT);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);par(gl.LINEAR);dirty=true}
 const split=(w,n)=>{if(n===1)return[w.join(' ')];let b=null;const go=(i,k,acc)=>{if(k===1){const l=[...acc,w.slice(i).join(' ')],m=Math.max(...l.map(s=>s.length));if(!b||m<b.m)b={m,l};return}for(let j=i+1;j<=w.length-k+1;j++)go(j,k-1,[...acc,w.slice(i,j).join(' ')])};go(0,n,[]);return b.l};
 const par=f=>{gl.texParameteri(3553,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(3553,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(3553,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(3553,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
@@ -351,6 +362,7 @@ async function boot(){
  const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error(src));i.src=src});
  const L=await Promise.all([['tL','relvado'],['tE','escavacao'],['tC','betao'],['tF','final'],['tN','noite'],['tM','relvado-noite']].map(async([k,f])=>[k,await img(f+sf+'.jpg')]).concat([(async()=>['tS',await img('ceu.png')])()]));
  L.forEach(([k,i],n)=>{T[k]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(3553,T[k]);gl.texImage2D(3553,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);gl.generateMipmap(3553);par(gl.LINEAR_MIPMAP_LINEAR);gl.uniform1i(u(k),n)});
+ skyMap(L[6][1]);
  T.tT=gl.createTexture();gl.uniform1i(u('tT'),7);
  try{await Promise.race([document.fonts.load('700 100px Outfit'),new Promise(r=>setTimeout(r,2500))])}catch{}
  nameTex();$('stage').insertBefore(cv,$('hl'));size();ready=true;layout();T0=performance.now();
@@ -358,7 +370,7 @@ async function boot(){
 }
 function size(){if(!cv)return;const d=Math.min(devicePixelRatio||1,1.75)*q;cv.width=Math.round(W*d);cv.height=Math.round(H*d);dirty=true}
 function set(s,o){const u=boot.u,f=(n,v)=>gl.uniform1f(u(n),v);
- gl.uniform3f(u('size'),s.len,s.wid,s.dep);gl.uniform3fv(u('tile'),rgb(FIN[s.fin][1]));gl.uniform3fv(u('stone'),rgb(DECK[s.deck][1]));f('mat',Object.keys(DECK).indexOf(s.deck));f('shape',SI[s.shape]);f('turn',s.turn?1:0);f('zn',s.turn?8.7:8.4);f('led',s.ex.includes('luz')?1:0);f('cover',s.ex.includes('cob')?1:0);f('simN',s.light==='night'?1:0);
+ gl.uniform3f(u('size'),s.len,s.wid,s.dep);gl.uniform3fv(u('tile'),rgb(FIN[s.fin][1]));gl.uniform3fv(u('stone'),rgb(DECK[s.deck][1]));f('mat',Object.keys(DECK).indexOf(s.deck));f('shape',SI[s.shape]);f('turn',s.turn?1:0);f('frente',frente);f('zn',s.turn?8.7:8.4);f('led',s.ex.includes('luz')?1:0);f('cover',s.ex.includes('cob')?1:0);f('simN',s.light==='night'?1:0);
  for(const k in o)f(k,o[k])}
 function draw(now){const p=filmP,d=cv.width/W,t=(now-T0)/1000,intro=still?1:1-Math.pow(1-cl((t-.15)/1.5),4);
  gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(boot.u('res'),cv.width,cv.height);gl.uniform3f(boot.u('view'),V.x*d,V.y*d,V.k*d);
