@@ -225,7 +225,7 @@ const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),
 try{history.scrollRestoration='manual'}catch{}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* nome da empresa: vem do link (#nome-da-empresa) */
-const fromHash=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}return h.replace(/-+/g,' ').replace(/\bnautica\b/gi,'náutica').replace(/\bmare\b/gi,'maré').trim().slice(0,34)};
+const fromHash=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}return h.replace(/-+/g,' ').replace(/\bnautica\b/gi,'náutica').replace(/\bmare\b/gi,'maré').replace(/\b(alem tejo|lets go boat|magnifico|turistica|ferrao|mario|week e yacht|sem fim|anima durius|principe|angelo|arrabida|barcaca|olhao|setubalalive|sailing pt|salt e sea)\b/gi,m=>({"alem tejo":"Além Tejo","lets go boat":"Let's Go Boat","magnifico":"Magnífico","turistica":"Turística","ferrao":"Ferrão","mario":"Mário","week e yacht":"Week&Yacht","sem fim":"Sem-Fim","anima durius":"Ânima Durius","principe":"Príncipe","angelo":"Ângelo","arrabida":"Arrábida","barcaca":"Barcaça","olhao":"Olhão","setubalalive":"SetúbalAlive","sailing pt":"Sailing.pt","salt e sea":"Salt & Sea"})[m.toLowerCase()]).trim().slice(0,34)};
 let company=fromHash()||'Rumo Manso';
 /* o deslizar só escolhe a cena; cada mudança corre sozinha até ao fim */
 const IN=[.015,.30,.60,.88],FIM=[0,.40,.60,.79,1],ATO=[[.085,.375,3.4],[.42,.565,1.9],[.655,.775,1.7],[.805,.93,2.2]],alvo=()=>FIM[IN.filter(x=>P>=x).length];
