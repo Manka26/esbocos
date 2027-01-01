@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 season</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="A motocross-themed 2027 goals dashboard for a teenager. It opens on phone footage of a rider on a muddy blue dirt bike: tap Ride and he wheelies past and covers the lens in mud. Behind it are two or three daily tasks, a 30 minute study timer called a moto, a weekly pay card, mock grades, a savings goal, books, and pictures that unlock with points. Also called a habit tracker or goal game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--blue:#1533c4;--deep:#0c1f80;--acid:#e6ff2a;--ink:#0a0f24;--soft:#4b5372;--line:#cdd3e6}
+*{box-sizing:border-box;min-width:0}html{color-scheme:light}[hidden]{display:none!important}
+body{margin:0;background:var(--blue);color:#fff;font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3,.big{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:1}h2{font-size:42px}h3{font-size:27px}
+.w{max-width:1080px;margin:auto;padding:0 18px}button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:0 16px;font-weight:600}
+input,select{min-height:46px;font-size:16px;padding:0 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);width:100%}label{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+:focus-visible{outline:3px solid var(--acid);outline-offset:2px}.card :focus-visible{outline-color:var(--blue)}
+.card{background:#fff;color:var(--ink);border-radius:10px;padding:20px}.card .soft{color:var(--soft)}.soft{font-size:15px;color:#d5dcff}
+.blk{background:var(--ink);color:#fff}.acid{background:var(--acid);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#gate,#login{position:fixed;inset:0;z-index:5;overflow:hidden;background:#3a3f3c;transition:opacity .55s}#gate.out{opacity:0;pointer-events:none}
+#gate video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#nm{position:absolute;left:0;right:0;top:max(5vh,calc(env(safe-area-inset-top) + 16px));text-align:center;color:var(--blue);font-size:min(31vw,27vh);line-height:.85;mix-blend-mode:multiply;text-transform:uppercase;white-space:nowrap;transition:opacity .4s}
+#gct{position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:10px;padding:18px 18px max(28px,env(safe-area-inset-bottom));transition:opacity .3s}#gate.play #nm,#gate.play #gct{opacity:0;pointer-events:none}
+#ride{width:min(340px,84vw);min-height:70px;font:italic 800 36px/1 "Barlow Condensed",Impact,sans-serif;background:var(--acid);color:var(--ink)}#gct p{background:#0a0f24d9;border-radius:6px;padding:5px 12px;font-size:15px}#skip{background:#0a0f24d9;color:#fff}
+#login{z-index:6;background:#3a3f3c center/cover;display:grid;place-items:end center;padding:20px 18px max(28px,env(safe-area-inset-bottom))}#login form{display:block;width:min(380px,100%);margin:0;background:#fff;color:var(--ink);border-radius:10px;padding:20px}#login h2{font-size:36px;margin-bottom:14px}#login input{margin-bottom:12px}#login button{width:100%;min-height:52px;background:var(--blue);color:#fff}#lmsg{font-size:15px;min-height:22px;margin-bottom:8px;color:#a3160a}
+#dirt{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
+</style>
+<div id="login" hidden><form id="lf" class="bf"><h2>Sign in</h2><label for="lem">Email</label><input id="lem" type="email" autocomplete="username" autocapitalize="none" required><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" required><p id="lmsg" role="alert"></p><button id="lgo">Let’s go</button></form></div>
+<div id="gate" hidden><video id="vid" playsinline preload="auto" aria-label="Phone footage of a rider pulling a wheelie on a muddy blue dirt bike"></video><h1 id="nm" class="big">2027</h1><div id="gct"><p id="gline">2027 season</p><button id="ride">Ride</button><button id="skip">Straight to the garage</button></div></div>
+<canvas id="dirt"></canvas>
+
+<style>
+.pic{position:absolute;width:var(--w);aspect-ratio:16/9;left:50%;top:50%;translate:-50% -50%}.pic>.bg{position:absolute;inset:0;width:100%;height:100%}.plate{position:absolute;color:var(--ink);font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:1;pointer-events:none}
+#scene{position:relative;height:clamp(250px,46vh,470px);overflow:hidden;background:#16233f}#scene .pic{--w:max(100vw,calc(clamp(250px,46vh,470px)*1.78));top:50%}
+@media(max-width:600px){#scene .pic{--w:150vw;left:45%;top:46%}#scene{height:clamp(240px,40vh,330px)}}
+#scene .plate{left:37.9%;top:47%;translate:-50% -50%;font-size:calc(var(--w)*.041);transform:rotate(16deg) skewX(-12deg);opacity:.85}
+#scene::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,var(--blue))}
+#pt{position:absolute;z-index:1;left:18px;right:18px;bottom:8px;max-width:1044px;margin:auto}#pt b{font:italic 800 clamp(36px,6vw,56px)/1 "Barlow Condensed",Impact,sans-serif}.bar{height:12px;background:#ffffff40;border-radius:2px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acid);transition:width .6s}.card .bar{background:#dfe3f2}.card .bar i{background:var(--blue)}
+#top{position:absolute;z-index:1;inset:12px 14px auto;display:flex;justify-content:space-between}#top button{background:#0a0f24d9}
+nav{position:sticky;top:0;z-index:3;background:var(--ink)}nav .w{display:flex;padding:0 6px}nav button{flex:1;color:#fff;background:none;border-radius:0;padding:13px 4px;border-bottom:4px solid transparent}nav button[aria-current]{border-color:var(--acid)}
+main section{padding:24px 0 44px}
+</style>
+<div id="app" hidden><header id="scene"><div class="pic"><img class="bg" id="scn" src="garage.jpg" alt="Muddy blue dirt bike on a stand in a garage"><b class="plate" id="side" data-num>27</b></div><div id="top"><button id="again">Ride again</button><button id="snd" aria-pressed="true">Sound on</button></div><div id="pt"><b id="pts">0 points</b><div class="bar"><i id="ptb" style="width:0"></i></div><p class="soft" id="ptn" style="margin-top:5px">&nbsp;</p></div></header>
+<nav aria-label="Pages"><div class="w"><button data-go="today">Today</button><button data-go="week">Week</button><button data-go="year">2027</button><button data-go="wall">Wall</button></div></nav>
+<main>
+<style>
+#tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:18px}
+.task{display:flex;flex-direction:column;gap:8px}.task p{flex:1}.task .do{width:100%;min-height:56px;background:var(--blue);color:#fff;font-size:18px}.task.ok{background:var(--acid)}.task.ok .do{background:var(--ink)}.task.ok .soft{color:#3a4408}
+.task select{min-height:44px;font-weight:600}#clk{font:italic 800 64px/1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}.rowb{display:flex;gap:8px}.rowb button{flex:1}.ghost{background:none;border:2px solid currentColor}
+#how{margin-top:16px;max-width:64ch}
+</style>
+<section data-v="today"><div class="w"><h2 id="dh">Today</h2><p id="dl" style="margin-top:6px"></p><div id="tasks"></div><p id="how" class="soft"></p></div></section>
+<style>
+#grid{display:grid;gap:14px}.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:6px}.gr button,.gr span{min-height:46px;padding:0;border-radius:6px;display:grid;place-items:center;font-size:14px;font-weight:600;border:2px solid var(--line);background:none}.gr button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.gr span{border-style:dashed;color:#8a91aa}.gr button:disabled{color:#8a91aa;cursor:default}
+.gh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.pay li,.li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;min-height:52px;list-style:none}.li span,.pay span{flex:1;overflow-wrap:anywhere}.li button{flex:none}.huge{font:italic 800 76px/.95 "Barlow Condensed",Impact,sans-serif}
+.tog{background:#e9ecf7;color:var(--ink)}.tog[aria-pressed=true]{background:var(--blue);color:#fff}
+</style>
+<section data-v="week" hidden><div class="w"><h2>This week</h2><p id="wl" style="margin-top:6px"></p><div class="two"><div class="card" id="grid"></div><div class="card"><div class="huge" id="earn">£0</div><p id="earnl" class="soft"></p><ul class="pay" id="payl" style="margin-top:12px"></ul></div></div>
+<div class="two"><div class="card"><h3>At home</h3><p style="margin:6px 0 12px">Aim for a good week, not a perfect one. Mum makes the call on Sunday.</p><button class="tog" id="home" style="width:100%"></button></div><div class="card"><h3>Pay day</h3><p class="soft" style="margin-top:4px">Full weeks only, from 4 January. Dad ticks it when it’s paid.</p><div id="pays"></div></div></div></div></section>
+<style>
+.marks{display:grid;gap:0;margin-top:12px}.mk{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-weight:600}.mk select{padding:0 6px;min-height:44px}.mk.hd{font-size:15px;border:0;color:var(--soft)}.mk select.hit{background:var(--acid)}
+.fuel{position:relative;aspect-ratio:16/8;overflow:hidden;border-radius:6px;margin:12px 0}.fuel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}.fuel img:first-child{filter:grayscale(1) brightness(1.25) contrast(.7)}
+form{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:end}.bf{grid-template-columns:minmax(0,1fr) auto}form button{min-height:46px}@media(max-width:420px){form:not(.bf){grid-template-columns:96px minmax(0,1fr)}form:not(.bf) button{grid-column:1/-1}}
+.mo{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:14px}.mo div{flex:1;text-align:center;font-size:13px}.mo i{display:block;background:var(--line);margin-bottom:3px}.mo .on i{background:var(--blue)}.mo b{display:block}
+</style>
+<section data-v="year" hidden><div class="w"><h2>2027</h2>
+<div class="card" style="margin-top:18px"><h3>School comes first</h3><p id="sch" style="margin-top:6px"></p><div class="marks" id="marks"></div><p class="soft" id="weak" style="margin-top:10px"></p></div>
+<div class="two"><div class="card"><h3>Make £5,000</h3><div class="fuel" aria-hidden="true"><img src="garage.jpg" alt=""><img src="garage.jpg" alt="" id="fl"></div><p id="mon"></p><form id="mf"><div><label for="mamt">Amount, £</label><input id="mamt" inputmode="decimal" autocomplete="off"></div><div><label for="mwhat">What for?</label><input id="mwhat" maxlength="60" autocomplete="off"></div><button class="blk">Add</button></form><div id="mlist" style="margin-top:12px"></div></div>
+<div class="card"><h3>Six books</h3><p id="bks" style="margin-top:6px"></p><div class="bar" style="margin:10px 0"><i id="bkb" style="width:0"></i></div><div id="blist"></div><form id="bf" class="bf"><div><label for="bt">Book you’re reading</label><input id="bt" maxlength="90" autocomplete="off"></div><button class="blk">Add</button></form></div></div>
+<div class="two"><div class="card"><h3>Push-ups go up every month</h3><div class="mo" id="mo"></div><p class="soft" style="margin-top:10px">Split them into sets, however you like. Clean ones only. If a month is too much, stay where you are.</p></div>
+<div class="card"><h3>One skill: build it, then sell it</h3><p style="margin-top:6px">You already came up with your own games. The skill is deciding what to make, getting it made with AI, and finding someone who wants it. Nothing here until the January mocks are done.</p><div id="sk" style="margin-top:12px"></div></div></div></div></section>
+<style>
+#walls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:18px}.wl{position:relative;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:var(--deep);color:#fff;text-align:left}.wl img{width:100%;height:100%;object-fit:cover;display:block}.wl.no img{filter:grayscale(1) brightness(.5) blur(9px);transform:scale(1.1)}.wl span{position:absolute;left:0;bottom:0;background:var(--ink);padding:8px 14px;font-weight:600;border-top-right-radius:8px}.wl[aria-pressed=true] span{background:var(--acid);color:var(--ink)}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+#say{position:fixed;z-index:7;left:50%;bottom:26px;transform:translate(-50%,200%);background:var(--acid);color:var(--ink);padding:13px 22px;border-radius:8px;font:italic 800 26px/1.05 "Barlow Condensed",Impact,sans-serif;width:max-content;max-width:calc(100vw - 32px);text-align:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1);visibility:hidden}#say.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<section data-v="wall" hidden><div class="w"><h2>Your wall</h2><p style="margin-top:6px">Points unlock new pictures. Tap one you’ve unlocked to put it at the top of the page.</p><div id="walls"></div><div class="card" style="margin-top:14px"><h3 id="ph">300 points: the real prize</h3><p id="prz" style="margin-top:6px"></p></div>
+<details><summary>Your number, exam dates, prize and pay</summary><div class="card set" id="sets"><div><label for="s-num">Race number</label><input id="s-num" maxlength="3" inputmode="numeric"></div><div><label for="s-jan">First January mock</label><input id="s-jan" type="date"></div><div><label for="s-may">First May mock</label><input id="s-may" type="date"></div><div><label for="s-prize">Prize at 300 points</label><input id="s-prize" maxlength="80" placeholder="Agree it with Dad"></div><div><label for="s-ps">Study pays, £ a week</label><input id="s-ps" inputmode="decimal"></div><div><label for="s-pu">Getting up pays, £</label><input id="s-pu" inputmode="decimal"></div><div><label for="s-pp">Push-ups pay, £</label><input id="s-pp" inputmode="decimal"></div></div><p class="soft" style="margin-top:12px">1 point for each tick, 1 more for a full day, 3 for a good week at home, 10 for a finished book, a mock grade or a skill step.</p><button id="out" class="ghost" style="margin-top:12px" hidden>Sign out</button></details></div></section>
+</main><p class="w soft" id="stat" role="status" style="padding-bottom:26px"></p></div>
+<div id="say" role="status"></div>
+<script src="supabase.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=()=>iso(new Date()),mon=s=>plus(s,-((day(s).getDay()+6)%7)),nice=(s,o={day:'numeric',month:'short'})=>day(s).toLocaleDateString('en-GB',o);
+const ls={get(k){try{return localStorage.getItem('s27-'+k)}catch{return null}},set(k,v){try{localStorage.setItem('s27-'+k,v)}catch{}}},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAME='';
+const START='2027-01-04',SUB=['Maths','English','Science','Spanish','History','Geography','Sport Studies'];
+const SC=[['garage',0,'Garage'],['beach',25,'Beach sprint'],['night',75,'Indoor arena'],['podium',150,'Top step']];
+const SK=['By April: make one small thing your friends use','By July: get one person to pay for something you made','By December: five paying customers'];
+let P={};try{P=JSON.parse(ls.get('ky')||'{}')}catch{}
+let db=null,mode='wait',Q=[];const chain={};
+const S=()=>({num:'27',ps:6,pu:2,pp:2,scene:'garage',...P['c-set']}),W=m=>P['w-'+m]||{},D=d=>P['d-'+d]||{},live=p=>Object.keys(P).filter(k=>k.startsWith(p)&&!P[k].x).sort();
+// A school day has three tasks, any other day has two.
+const school=d=>d>=START&&day(d).getDay()%6!==0&&!W(mon(d)).hol,list=d=>school(d)?['up','study','push']:['push','read'];
+const pushN=d=>30+5*(d<'2027'?0:d>='2028'?11:day(d).getMonth());
+const points=()=>{let n=0;live('d-').forEach(k=>{const d=k.slice(2),L=list(d),c=['up','study','push','read'].filter(t=>P[k][t]).length;n+=c+(L.every(t=>P[k][t])?1:0)});live('w-').forEach(k=>n+=P[k].home?3:0);n+=live('b-').filter(k=>P[k].done).length*10+live('s-').filter(k=>P[k].done).length*10;for(const e of['jan','may'])n+=SUB.filter(s=>P['g-'+e]?.[s]).length*10;return n};
+const week=m=>{const ds=[...Array(7)].map((_,i)=>plus(m,i)),c=t=>ds.filter(d=>D(d)[t]).length,s=S(),h=!!W(m).hol,R=[['study','Study, 4 school days',4,+s.ps],['up','Up by yourself, 4 school days',4,+s.pu],['push','Push-ups, 5 days',5,+s.pp]].filter(r=>!h||r[0]==='push').map(r=>({n:r[1],c:c(r[0]),g:r[2],p:r[3]||0}));return{R,tot:R.reduce((a,r)=>a+(r.c>=r.g?r.p:0),0),max:R.reduce((a,r)=>a+r.p,0)}};
+const money=()=>live('m-').reduce((a,k)=>a+(+P[k].amt||0),0)+live('w-').reduce((a,k)=>a+(+P[k].paid||0),0),gbp=n=>'£'+(Math.round(n*100)/100).toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const num=v=>({'Distinction*':9,Distinction:8,Merit:6,Pass:4})[v]||+v||0;
+// After the January mocks the three lowest subjects come round twice as often.
+const weak=()=>{const g=P['g-may']&&SUB.some(s=>P['g-may'][s])?P['g-may']:P['g-jan']||{};const h=SUB.filter(s=>g[s]);return h.length<4?[]:h.sort((a,b)=>num(g[a])-num(g[b])).slice(0,3)};
+const subj=d=>{if(D(d).sub)return D(d).sub;const L=[...SUB,...weak()],n=Math.round((day(mon(d))-day('2026-12-28'))/6048e5)*5+(day(d).getDay()+6)%7;return L[((n*(L.length===10?3:1))%L.length+L.length)%L.length]};
+function save(id,patch){const a=points();P={...P,[id]:{...P[id],...patch}};ls.set('ky',JSON.stringify(P));draw();
+ if(mode==='wait')Q.push([id,patch]);else if(db)push(id);
+ const b=points(),u=SC.find(s=>s[1]>a&&s[1]<=b);if(u)cheer(u[2]+' unlocked!',1);else if(a<300&&b>=300)cheer('300 points. Go and claim it.',1);return b-a}
+const push=id=>chain[id]=(chain[id]||Promise.resolve()).then(()=>db.put(id,P[id])).then(()=>$('stat').textContent='Saved.',()=>{$('stat').textContent='That didn’t save. Check your connection and tap it again.'});
+// Motion and sound
+const cv=$('dirt'),cx=cv.getContext('2d');let bits=[],run=0;const size=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',size);size();
+const BR=['#5a3c24','#6e4b2e','#402917','#7f5a39','#33200f'];
+const spray=(x,y,n,dx,f=1)=>{if(calm)return;for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()*dx+(Math.random()-.5)*6)*f,vy:-(Math.random()*13+3)*f,r:Math.random()*6*f+1.5,c:BR[i%5]});if(!run){run=1;requestAnimationFrame(tick)}};
+function tick(t){cx.clearRect(0,0,cv.width,cv.height);bits=bits.filter(b=>b.y<cv.height+40);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.55;cx.fillStyle=b.c;cx.fillRect(b.x,b.y,b.r,b.r*.8)}
+ if(bits.length)requestAnimationFrame(tick);else{run=0;cx.clearRect(0,0,cv.width,cv.height)}}
+let mute=ls.get('mute')==='1';
+let sayT;function cheer(t,big){clearTimeout(sayT);$('say').textContent=t;$('say').classList.add('on');sayT=setTimeout(()=>$('say').classList.remove('on'),big?4200:2200);if(big){spray(innerWidth*.15,innerHeight,70,14,1.3);spray(innerWidth*.85,innerHeight,70,-14,1.3)}}
+// The start: one tap, real footage, and the mud on the lens becomes the cut into the garage.
+const vid=$('vid'),tall=()=>innerHeight>innerWidth?'v':'h';let going=0,vt;
+function gate(){going=0;clearTimeout(vt);const k='ride-'+tall();if(vid.dataset.k!==k){vid.dataset.k=k;vid.poster=k+'.jpg';vid.src=k+'.mp4'}vid.pause();try{vid.currentTime=0}catch{}$('gate').classList.remove('play','out');$('gate').hidden=false;$('app').hidden=true;draw()}
+function enter(){if(going===2)return;going=2;clearTimeout(vt);ls.set('in',today());$('app').hidden=false;draw();$('gate').classList.add('out');const m0=vid.volume,t0=performance.now(),f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/500);vid.volume=m0*(1-k);if(k===1){clearInterval(f);vid.pause();vid.volume=1}},50);setTimeout(()=>{if(going===2)$('gate').hidden=true},600)}
+$('ride').onclick=()=>{if(going)return;if(calm)return enter();going=1;vid.muted=mute;vid.volume=1;$('gate').classList.add('play');vt=setTimeout(enter,11000);vid.play().catch(enter)};
+vid.ontimeupdate=()=>{if(going===1&&vid.currentTime>5.45)enter()};vid.onended=()=>{if(going===1)enter()};$('gate').addEventListener('click',e=>{if(going===1&&vid.currentTime>.4)enter()});
+$('skip').onclick=e=>{e.stopPropagation();enter()};$('again').onclick=()=>{scrollTo(0,0);gate()};const sndT=()=>{$('snd').textContent=mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!mute)};$('snd').onclick=()=>{mute=!mute;ls.set('mute',mute?'1':'0');sndT()};sndT();
+// One moto is 30 minutes. The start time is kept, so closing the page does not lose it.
+const MOTO=18e5;let mt=null;
+const left=()=>{const s=+ls.get('moto');return s&&iso(new Date(s))===today()?Math.max(0,MOTO-(Date.now()-s)):null};
+function clock(){const l=left();if(l===null){clearInterval(mt);mt=null;return}const e=$('clk');if(e)e.textContent=Math.floor(l/6e4)+':'+String(Math.floor(l%6e4/1e3)).padStart(2,'0');if(!l){ls.set('moto','');clearInterval(mt);mt=null;if(!D(today()).study)save('d-'+today(),{study:true});cheer('Moto done!',1);draw()}else if(!mt)mt=setInterval(clock,500)}
+const T={up:d=>['Up by yourself','Alarm, feet on the floor, nobody has to call you.','I got up'],push:d=>[pushN(d)+' push-ups','Any number of sets, any time today.','Done'],read:d=>['Read for 20 minutes','A book, not a feed. It adds up to one every two months.','Read it'],study:d=>['One moto: 30 minutes','Homework first. Then questions on this, marked by you.','Done it without the timer']};
+function task(k,d){const[h,p,b]=T[k](d),ok=!!D(d)[k],l=k==='study'&&!ok?left():null;
+ return`<div class="card task ${ok?'ok':''}"><h3>${h}</h3><p class="soft">${ok&&k==='study'?esc(subj(d))+'. Good work.':p}</p>${k==='study'&&!ok?`<select id="sub" aria-label="Subject">${SUB.map(s=>`<option${s===subj(d)?' selected':''}>${s}`).join('')}</select>${l!==null?'<div id="clk">30:00</div><div class="rowb"><button class="ghost" data-stop="1">Stop the clock</button></div>':'<button class="do" data-moto="1">Start the clock</button>'}`:''}<button class="${k==='study'&&!ok?'ghost':'do'}" data-t="${k}" data-d="${d}" aria-pressed="${ok}">${ok?'Done. Undo':b}</button></div>`}
+const until=(s,n)=>{if(!s)return'';const x=Math.round((day(s)-day(today()))/864e5);return x>1?`${x} days to the ${n} mocks.`:x===1?`${n} mocks start tomorrow.`:x===0?`${n} mocks start today.`:''};
+const put=(i,h)=>{if($(i)._h!==h){$(i).innerHTML=h;$(i)._h=h}};
+function draw(){const t=today(),s=S(),b=points(),m=mon(t),wk=week(m),nx=[...SC.slice(1).map(x=>[x[1],x[2]]),[300,'the real prize']].find(x=>x[0]>b),pv=[0,25,75,150,300].filter(x=>x<=b).at(-1);const f=document.activeElement?.id||'',fk=document.activeElement?.dataset||{};const fsel=fk.t?`[data-t="${fk.t}"][data-d="${fk.d}"]`:'';
+ $('nm').textContent=s.name||NAME||'2027';document.querySelectorAll('[data-num]').forEach(e=>e.textContent=s.num);$('pts').textContent=b+(b===1?' point':' points');$('ptb').style.width=nx?(b-pv)/(nx[0]-pv)*100+'%':'100%';$('ptn').textContent=nx?`${nx[0]-b} more for ${nx[1]}`:'Everything unlocked';
+ const sc=(SC.find(x=>x[0]===s.scene&&x[1]<=b)||SC[0])[0];if(!$('scn').src.endsWith(sc+'.jpg'))$('scn').src=sc+'.jpg';$('side').hidden=sc!=='garage';
+ const exam=until(s.jan,'January')||until(s.may,'May')||(t<'2027-02-01'?'January mocks are this month.':t<'2027-06-01'?'May mocks are next.':'');
+ $('gline').textContent=t<START?'Season starts Monday 4 January':`${wk.R.reduce((a,r)=>a+Math.min(r.c,r.g),0)} of ${wk.R.reduce((a,r)=>a+r.g,0)} ticks this week`;
+ $('dh').textContent=nice(t,{weekday:'long',day:'numeric',month:'long'});const L=list(t),dn=L.filter(k=>D(t)[k]).length;
+ $('dl').textContent=dn===L.length?'All done. The rest of the day is yours.':`${t<START?'Warm-up lap. The season starts Monday 4 January.':L.length-dn===1?'One to go.':`${L.length-dn} things, then the day is yours.`} ${exam}`;
+ put('tasks',L.map(k=>task(k,t)).join(''));$('how').textContent=school(t)?'Rereading notes feels like work but sticks badly. Cover the page, answer, check, fix.':'';clock();
+ // week
+ const ds=[...Array(7)].map((_,i)=>plus(m,i));$('wl').textContent=`${nice(ds[0])} to ${nice(ds[6])}. Miss a day and nothing breaks: you only need four or five.`;
+ put('grid',[['study','Study'],['up','Up by yourself'],['push','Push-ups'],['read','Reading']].map(([k,n])=>{const A=ds.map(d=>list(d).includes(k));if(!A.some(Boolean))return'';return`<div><div class="gh"><h3>${n}</h3><b>${ds.filter(d=>D(d)[k]).length}</b></div><div class="gr">${ds.map((d,i)=>{const w=nice(d,{weekday:'short'});return A[i]?`<button data-t="${k}" data-d="${d}" aria-pressed="${!!D(d)[k]}" aria-label="${n}, ${w}" ${d>t?'disabled':''}>${w}</button>`:`<span>${w}</span>`}).join('')}</div></div>`}).join('')+`<button class="tog" data-hol="${m}" aria-pressed="${!!W(m).hol}">${W(m).hol?'Holiday week is on':'No school this week?'}</button>`);
+ const warm=m<START;$('earn').textContent=warm?'Warm-up':gbp(wk.tot);$('earnl').textContent=warm?'Pay starts with the week of 4 January.':`earned this week, out of ${gbp(wk.max)}`;
+ put('payl',wk.R.map(r=>`<li><span>${r.n}<br><span class="soft">${Math.min(r.c,r.g)} of ${r.g}</span></span><b>${r.c>=r.g&&!warm?'✓ ':''}${gbp(r.p)}</b></li>`).join(''));
+ $('home').textContent=W(m).home?'Good week. +3 points':'Mum says it was a good week';$('home').setAttribute('aria-pressed',!!W(m).home);
+ const ws=[];for(let x=plus(m,-7);x>=START&&ws.length<5;x=plus(x,-7))ws.push(x);put('pays',ws.map(x=>{const w=week(x),p=W(x).paid;return`<div class="li"><span>Week of ${nice(x)}</span><b>${gbp(p??w.tot)}</b><button class="tog" data-paid="${x}" aria-pressed="${p!=null}" ${w.tot||p!=null?'':'disabled'}>${p!=null?'Paid':w.tot?'Mark paid':'Nothing due'}</button></div>`}).join('')||'<p style="margin-top:12px">First pay day is Sunday 10 January.</p>');
+ // year
+ const hit=e=>SUB.filter(x=>num(P['g-'+e]?.[x])>=8).length,any=e=>SUB.some(x=>P['g-'+e]?.[x]);
+ $('sch').textContent=any('may')?`May: ${hit('may')} of 7 subjects at 8 or above.`:any('jan')?`January: ${hit('jan')} of 7 subjects at 8 or above. May is the next shot.`:`The target is 8 and above in everything. ${exam}`;
+ const op=(x,v)=>['',...(x==='Sport Studies'?['Distinction*','Distinction','Merit','Pass']:[9,8,7,6,5,4,3,2,1])].map(o=>`<option value="${o}"${String(v||'')===String(o)?' selected':''}>${({'Distinction*':'D*',Distinction:'D',Merit:'M',Pass:'P'})[o]||o||'–'}</option>`).join('');
+ put('marks',`<div class="mk hd"><span>Subject</span><span>January</span><span>May</span></div>`+SUB.map(x=>`<div class="mk"><span>${x}</span>${['jan','may'].map(e=>{const v=P['g-'+e]?.[x];return`<select data-g="${e}" data-s="${x}" aria-label="${x}, ${e==='jan'?'January':'May'} mock" class="${num(v)>=8?'hit':''}">${op(x,v)}</select>`}).join('')}</div>`).join(''));
+ const wq=weak();$('weak').textContent=wq.length?`Your three lowest, ${wq.join(', ')}, now come round twice as often in your motos.`:'Put your grades in when you get them. Your lowest subjects will then come round more often in your motos.';
+ const c=money(),ml=Math.max(1,12-(t<'2027'?0:day(t).getMonth()));$('fl').style.clipPath=`inset(0 ${100-Math.min(100,c/50)}% 0 0)`;$('mon').innerHTML=`<b class="big" style="font-size:38px">${gbp(c)}</b><br>${c>=5000?'You did it.':`${gbp(Math.ceil((5000-c)/ml))} a month from here gets you to £5,000. The bike fills with colour as you go.`}`;
+ put('mlist',live('m-').reverse().slice(0,8).map(k=>`<div class="li"><span>${esc(P[k].what)}<br><span class="soft">${esc(nice(P[k].d))}</span></span><b>${gbp(+P[k].amt)}</b><button class="tog" data-x="${esc(k)}" aria-label="Remove ${esc(P[k].what)}">×</button></div>`).join(''));
+ const bd=live('b-').filter(k=>P[k].done).length,due=['end of February','end of April','end of June','end of August','end of October','Christmas'][bd];$('bks').textContent=bd>=6?`${bd} books. Target beaten.`:`${bd} of 6 finished. Next one by the ${due}.`.replace('the Christmas','Christmas');$('bkb').style.width=Math.min(100,bd/6*100)+'%';
+ put('blist',live('b-').map(k=>`<div class="li"><span>${esc(P[k].t)}</span><button class="tog" data-book="${esc(k)}" aria-pressed="${!!P[k].done}">${P[k].done?'Finished':'Finish it'}</button><button class="tog" data-x="${esc(k)}" aria-label="Remove ${esc(P[k].t)}">×</button></div>`).join(''));
+ const mi=t<'2027'?0:day(t).getMonth();put('mo',[...Array(12)].map((_,i)=>{const n=30+i*5;return`<div class="${i<=mi?'on':''}"><b>${n}</b><i style="height:${n*.82}px"></i>${'JFMAMJJASOND'[i]}</div>`}).join(''));
+ put('sk',SK.map((x,i)=>`<div class="li"><span>${x}</span><button class="tog" data-sk="${i}" aria-pressed="${!!P['s-'+i]?.done}">${P['s-'+i]?.done?'Done':'Not yet'}</button></div>`).join(''));
+ put('walls',SC.map(([k,n,l])=>`<button class="wl ${b<n?'no':''}" data-sc="${k}" aria-pressed="${sc===k}" ${b<n?'disabled':''}><img src="${k}.jpg" alt="" loading="lazy"><span>${b<n?`${n} points`:l}</span></button>`).join(''));
+ $('ph').textContent=b>=300?'300 points: you won it':'300 points: the real prize';$('prz').textContent=s.prize?`${s.prize}.`:'You and Dad still need to agree what this is. Pick something worth it.';
+ for(const k of['num','jan','may','prize','ps','pu','pp']){const e=$('s-'+k);if(e!==document.activeElement)e.value=s[k]??''}
+ if(fsel&&document.activeElement===document.body)document.querySelector(`section:not([hidden]) ${fsel}`)?.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,r=b.getBoundingClientRect();
+ if(d.t){const on=!D(d.d)[d.t],L=list(d.d);save('d-'+d.d,{[d.t]:on});if(on){spray(r.left+r.width/2,r.top,34,0,.9);if(d.t==='study')ls.set('moto','');if(L.every(k=>D(d.d)[k])&&d.d===today())cheer('Full day done!',1);else if(!$('say').classList.contains('on'))cheer('+1 point')}draw();return}
+ if(d.moto){ls.set('moto',Date.now());$('tasks')._h='';draw();return}
+ if(d.stop){ls.set('moto','');$('tasks')._h='';draw();return}
+ if(d.go){location.hash=d.go;return}
+ if(d.hol)return save('w-'+d.hol,{hol:!W(d.hol).hol});if(b.id==='home'){const m=mon(today());return save('w-'+m,{home:!W(m).home})}
+ if(d.paid)return save('w-'+d.paid,{paid:W(d.paid).paid!=null?null:week(d.paid).tot});
+ if(d.book){const on=!P[d.book].done;save(d.book,{done:on});if(on)cheer('Book finished. +10',1);return}
+ if(d.sk){const k='s-'+d.sk,on=!P[k]?.done;save(k,{done:on});if(on)cheer('That’s a real one. +10',1);return}
+ if(d.x)return save(d.x,{x:true});if(d.sc){save('c-set',{scene:d.sc});scrollTo({top:0,behavior:calm?'auto':'smooth'})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sub')return save('d-'+today(),{sub:t.value});if(t.dataset.g){save('g-'+t.dataset.g,{[t.dataset.s]:t.value});if(num(t.value)>=8)cheer(`${t.dataset.s}: ${t.value}!`,1);return}
+ if(t.id.startsWith('s-')){const k=t.id.slice(2);let v=t.value.trim();if(k==='num')v=v.replace(/\D/g,'')||'27';if(/^p[sup]$/.test(k)){v=parseFloat(v.replace(',','.'));if(!(v>=0&&v<=100)){t.value=S()[k];return}}t.value=v;save('c-set',{[k]:v})}});
+$('mf').addEventListener('submit',e=>{e.preventDefault();const a=parseFloat($('mamt').value.replace(/[£,\s]/g,'')),w=$('mwhat').value.trim();if(!(a>0&&a<1e5))return $('mamt').focus();const o=money();save('m-'+Date.now(),{amt:a,what:w||'Money in',d:today()});$('mf').reset();cheer(o<5000&&money()>=5000?'£5,000. Done.':gbp(a)+' in the tank',o<5000&&money()>=5000)});
+$('bf').addEventListener('submit',e=>{e.preventDefault();const t=$('bt').value.trim();if(!t)return $('bt').focus();save('b-'+Date.now(),{t});$('bf').reset()});
+function view(){let v=location.hash.slice(1);if(!['today','week','year','wall'].includes(v))v='today';document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!==v);document.querySelectorAll('nav button').forEach(a=>a.dataset.go===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));draw()}
+addEventListener('hashchange',()=>{if($('app').hidden)return;view();scrollTo(0,Math.min(scrollY,$('scene').offsetHeight))});
+let last=today();setInterval(()=>{if(today()!==last){last=today();draw()}},30000);
+view();
+const open=()=>{$('login').hidden=true;if(ls.get('in')===today()){$('app').hidden=false;draw()}else gate()};
+const took=n=>{P=n;if(mode==='wait'){mode='db';const ids=new Set;Q.forEach(([i,p])=>{P={...P,[i]:{...P[i],...p}};ids.add(i)});Q=[];ids.forEach(push)}ls.set('ky',JSON.stringify(P));draw()};
+(async()=>{if(window.claude?.use){open();let d=null;try{d=await window.claude.use('db')}catch{}
+  if(!d){mode='local';Q=[];$('stat').textContent='Ticks are saved on this device only.';return}
+  db={put:(i,v)=>d.doc('kayden/'+i).set(v)};d.collection('kayden').onSnapshot(s=>{if(s.metadata?.fromCache&&mode==='wait')return;const n={};s.docs.forEach(x=>n[x.id]=x.data());took(n);$('stat').textContent='Saved as you go.'},()=>$('stat').textContent='Could not connect. Reload the page.');return}
+ // Public key only: the table answers to three accounts and nobody else.
+ const sb=window.supabase.createClient('https://dvzasltlaqftbpdxtcru.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2emFzbHRsYXFmdGJwZHh0Y3J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0Njc0MTcsImV4cCI6MjA5MzA0MzQxN30.fFflyx8zB06pbGNtPY3e8paR9sInBFblBS4kyGo5T5s',{auth:{storageKey:'season27-auth',detectSessionInUrl:false}}),tb=()=>sb.from('kayden_board');
+ let busy=0;const load=async()=>{const{data,error}=await tb().select('id,data');if(error)throw error;if(busy)return;if(!data.length)throw new Error('none');took(Object.fromEntries(data.map(x=>[x.id,x.data])));$('stat').textContent='Saved as you go.'};
+ db={put:async(i,v)=>{busy++;try{const{error}=await tb().upsert({id:i,data:v,updated_at:new Date().toISOString()});if(error)throw error}finally{busy--}}};
+ const fail=e=>{$('stat').textContent=e.message==='none'?'This account can’t see the page.':'Could not connect. Check your internet and reload.'};
+ $('out').hidden=false;$('out').onclick=async()=>{await sb.auth.signOut({scope:'local'}).catch(()=>{});try{['ky','in','moto'].forEach(k=>localStorage.removeItem('s27-'+k))}catch{}location.reload()};
+ const ask=()=>{$('login').style.backgroundImage=`url(ride-${tall()}.jpg)`;$('login').hidden=false};
+ $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lgo').disabled=true;$('lmsg').textContent='';try{const{error}=await sb.auth.signInWithPassword({email:$('lem').value.trim(),password:$('lpw').value});if(error)throw error;$('lpw').value='';await load();open()}catch(x){const none=x.message==='none';if(none)await sb.auth.signOut({scope:'local'}).catch(()=>{});$('lmsg').textContent=none?'That account can’t open this page.':/invalid/i.test(x.message)?'Wrong email or password.':'Could not connect. Try again.'}$('lgo').disabled=false});
+ const{data:{session}}=await sb.auth.getSession();if(!session)return ask();open();load().catch(fail);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load().catch(()=>{})})})();
+}</script>
+<script type="module">const h=self.claude?.hot,I=['mamt','mwhat','bt'],$=i=>document.getElementById(i);h?.snapshot?.(()=>Object.fromEntries(I.map(i=>[i,$(i).value])));h?.ready?.(d=>I.forEach(i=>{if(d?.[i]&&!$(i).value)$(i).value=d[i]}));</script>
+</body></html>
